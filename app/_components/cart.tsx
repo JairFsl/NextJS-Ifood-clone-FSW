@@ -9,7 +9,7 @@ import { CheckCircle2Icon, Loader2Icon } from "lucide-react";
 import { Sheet, SheetContent } from "./ui/sheet";
 import { createOrder } from "../_actions/order";
 import { OrderStatus } from "@prisma/client";
-import { useSession } from "next-auth/react";
+import { signIn, useSession } from "next-auth/react";
 
 interface CartProps {
   isOpen: boolean;
@@ -24,13 +24,20 @@ const Cart = ({ isOpen, setOpen }: CartProps) => {
 
   const [openDialog, setOpenDialog] = useState<boolean>(false);
   const [isSubmitLoading, setIsSubmitLoading] = useState<boolean>(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  /** Places the order and only reports success after it is saved. */
   const handleFinishOrderClick = async () => {
-    try {
-      setIsSubmitLoading(true);
-      if (!data?.user) return;
+    if (!data?.user) {
+      signIn();
+      return;
+    }
 
-      const restaurant = products?.[0].restaurant;
+    setIsSubmitLoading(true);
+    setErrorMessage(null);
+
+    try {
+      const restaurant = products[0].restaurant;
       await createOrder({
         subTotalPrice: orderInfo.subTotal,
         totalDiscount: orderInfo.discount,
@@ -53,8 +60,11 @@ const Cart = ({ isOpen, setOpen }: CartProps) => {
           },
         },
       });
-    } catch (error) {
-      console.log(error, "error");
+
+      RemoveAllProductsFromCart();
+      setOpenDialog(true);
+    } catch {
+      setErrorMessage("Não foi possível finalizar o pedido. Tente novamente.");
     } finally {
       setIsSubmitLoading(false);
     }
@@ -121,15 +131,20 @@ const Cart = ({ isOpen, setOpen }: CartProps) => {
               </div>
             </Card>
 
+            {errorMessage && (
+              <p
+                role="alert"
+                className="mt-4 text-center text-sm text-destructive"
+              >
+                {errorMessage}
+              </p>
+            )}
+
             <div className="my-7 flex w-full">
               <BottomButton
                 disabled={products.length === 0 || isSubmitLoading}
                 text="Finalizar Pedido"
-                onClick={async () => {
-                  await handleFinishOrderClick();
-                  RemoveAllProductsFromCart();
-                  setOpenDialog(true);
-                }}
+                onClick={handleFinishOrderClick}
               >
                 {isSubmitLoading && (
                   <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />

@@ -1,82 +1,40 @@
+import { AlarmClockIcon, BikeIcon, StarIcon } from "lucide-react";
+import Image from "next/image";
 import CartBanner from "@/app/restaurants/[id]/_components/cart_banner";
 import HorizontalList from "@/app/_components/horizontal_list";
 import { Badge } from "@/app/_components/ui/badge";
 import { Card } from "@/app/_components/ui/card";
 import { db } from "@/app/_lib/prisma";
 import { RestaurantItemProps } from "@/app/_types/Restaurant/RestaurantItemProps.d";
-import { AlarmClockIcon, BikeIcon, StarIcon } from "lucide-react";
-import Image from "next/image";
+
+const PRODUCTS_PER_LIST = 10;
 
 interface RestaurantDetailsProps {
   restaurant: RestaurantItemProps;
 }
 
 const RestaurantDetails = async ({ restaurant }: RestaurantDetailsProps) => {
-  const mostSearched = await db.product.findMany({
-    take: 10,
+  const products = await db.product.findMany({
     where: {
-      category: {
-        name: {
-          in: [...restaurant.categories.map((category) => category.name)],
-        },
-      },
-      AND: {
-        restaurantId: restaurant.id,
-      },
+      restaurantId: restaurant.id,
+      categoryId: { in: restaurant.categories.map((category) => category.id) },
     },
-    include: {
-      restaurant: true,
-    },
+    include: { restaurant: true },
   });
 
-  const productsByFirstCategory = await db.product.findMany({
-    take: 10,
-    where: {
-      category: {
-        name: restaurant.categories[0].name,
-      },
-      AND: {
-        restaurantId: restaurant.id,
-      },
-    },
-    include: {
-      restaurant: true,
-    },
-  });
+  const mostOrdered = products.slice(0, PRODUCTS_PER_LIST);
 
-  const productsBySecondCategory = await db.product.findMany({
-    take: 10,
-    where: {
-      category: {
-        name: restaurant.categories[1].name,
-      },
-      AND: {
-        restaurantId: restaurant.id,
-      },
-    },
-    include: {
-      restaurant: true,
-    },
-  });
-
-  const productsByThirdCategory = await db.product.findMany({
-    take: 10,
-    where: {
-      category: {
-        name: restaurant.categories[2].name,
-      },
-      AND: {
-        restaurantId: restaurant.id,
-      },
-    },
-    include: {
-      restaurant: true,
-    },
-  });
+  const productsByCategory = restaurant.categories
+    .map((category) => ({
+      category,
+      items: products
+        .filter((product) => product.categoryId === category.id)
+        .slice(0, PRODUCTS_PER_LIST),
+    }))
+    .filter(({ items }) => items.length > 0);
 
   return (
     <div className="relative z-20 mb-5 mt-[-20px] rounded-t-3xl bg-white [&::-webkit-scrollbar]:hidden">
-      {/* RESTAURANT */}
       <div className="flex flex-row items-center justify-between p-5">
         <div className="flex flex-row items-center gap-2">
           <div className="relative h-10 w-10">
@@ -89,7 +47,6 @@ const RestaurantDetails = async ({ restaurant }: RestaurantDetailsProps) => {
               className="rounded-full object-cover shadow-sm"
             />
           </div>
-          {/* PRODCUT NAME */}
           <span className="text-center text-2xl font-bold">
             {restaurant.name}
           </span>
@@ -102,7 +59,6 @@ const RestaurantDetails = async ({ restaurant }: RestaurantDetailsProps) => {
       </div>
 
       <Card className="mx-5 flex flex-row items-center justify-around rounded-3xl border border-solid border-gray-200 py-5 shadow-md">
-        {/* DELIVERY FEE */}
         <div className="flex-col">
           <div className="flex items-center gap-2">
             Entrega
@@ -117,7 +73,6 @@ const RestaurantDetails = async ({ restaurant }: RestaurantDetailsProps) => {
           </div>
         </div>
 
-        {/* DELIVERY TIME */}
         <div className="flex-col">
           <div className="flex items-center gap-2">
             Entrega
@@ -129,7 +84,6 @@ const RestaurantDetails = async ({ restaurant }: RestaurantDetailsProps) => {
         </div>
       </Card>
 
-      {/* CATEGORY */}
       <div className="flex w-full flex-row items-center justify-between gap-2 p-5">
         {restaurant.categories.map((category) => (
           <Badge
@@ -142,57 +96,21 @@ const RestaurantDetails = async ({ restaurant }: RestaurantDetailsProps) => {
         ))}
       </div>
 
-      {/* MOST SEARCHED */}
-      {mostSearched.length > 0 && (
+      {mostOrdered.length > 0 && (
         <div className="py-6">
           <h2 className="mx-5 pb-3 text-lg font-semibold">Mais Pedidos</h2>
-          <HorizontalList
-            product
-            data={JSON.parse(JSON.stringify(mostSearched))}
-          />
+          <HorizontalList product data={mostOrdered} />
         </div>
       )}
 
-      {/* LIST BY FIRST CATEGORY */}
-      {productsByFirstCategory.length > 0 && (
-        <div className="py-6">
-          <h2 className="mx-5 pb-3 text-lg font-semibold">
-            {restaurant.categories[0].name}
-          </h2>
-          <HorizontalList
-            product
-            data={JSON.parse(JSON.stringify(productsByFirstCategory))}
-          />
+      {productsByCategory.map(({ category, items }) => (
+        <div key={category.id} className="py-6">
+          <h2 className="mx-5 pb-3 text-lg font-semibold">{category.name}</h2>
+          <HorizontalList product data={items} />
         </div>
-      )}
+      ))}
 
-      {/* LIST BY SECOND CATEGORY */}
-      {productsBySecondCategory.length > 0 && (
-        <div className="py-6">
-          <h2 className="mx-5 pb-3 text-lg font-semibold">
-            {restaurant.categories[1].name}
-          </h2>
-          <HorizontalList
-            product
-            data={JSON.parse(JSON.stringify(productsBySecondCategory))}
-          />
-        </div>
-      )}
-
-      {/* LIST BY THIRD CATEGORY */}
-      {productsByThirdCategory.length > 0 && (
-        <div className="py-6">
-          <h2 className="mx-5 pb-3 text-lg font-semibold">
-            {restaurant.categories[2].name}
-          </h2>
-          <HorizontalList
-            product
-            data={JSON.parse(JSON.stringify(productsByThirdCategory))}
-          />
-        </div>
-      )}
-
-      <CartBanner restaurantId={JSON.parse(JSON.stringify(restaurant.id))} />
+      <CartBanner restaurantId={restaurant.id} />
     </div>
   );
 };

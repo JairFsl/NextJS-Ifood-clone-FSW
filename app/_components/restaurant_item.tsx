@@ -1,6 +1,6 @@
 import { AlarmClockIcon, BikeIcon, StarIcon } from "lucide-react";
 import Image from "next/image";
-import { RestaurantItemProps } from "../_types/Restaurant/RestaurantItemProps.d";
+import { Restaurant } from "@prisma/client";
 import Link from "next/link";
 import { cn } from "../_lib/utils";
 import { getServerSession } from "next-auth";
@@ -9,7 +9,7 @@ import { redirect } from "next/navigation";
 import LikeButton from "./like_button";
 
 interface ItemProps {
-  restaurant: RestaurantItemProps;
+  restaurant: Restaurant;
   className?: string;
 }
 

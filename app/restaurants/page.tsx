@@ -1,36 +1,29 @@
-"use client";
+import { Restaurant } from "@prisma/client";
+import RestaurantItem from "@/app/_components/restaurant_item";
+import ListPage from "@/app/_components/vertical_list";
+import { db } from "@/app/_lib/prisma";
 
-import { RestaurantItemProps } from "@/app/_types/Restaurant/RestaurantItemProps.d";
-import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import ListPage from "../_components/vertical_list";
-import RestaurantItem from "../_components/restaurant_item";
-import SearchForRestaurants from "./_actions/search";
+interface RestaurantsPageProps {
+  searchParams: { search?: string | string[] };
+}
 
-const renderItem = (restaurant: RestaurantItemProps) => {
-  return (
-    <RestaurantItem
-      key={restaurant.id}
-      restaurant={restaurant}
-      className="min-w-full max-w-full"
-    />
-  );
-};
+const renderItem = (restaurant: Restaurant) => (
+  <RestaurantItem
+    key={restaurant.id}
+    restaurant={restaurant}
+    className="min-w-full max-w-full"
+  />
+);
 
-const RestaurantsPage = () => {
-  const searchParams = useSearchParams();
-  const [restaurants, setRestaurants] = useState<RestaurantItemProps[]>([]);
+const RestaurantsPage = async ({ searchParams }: RestaurantsPageProps) => {
+  const search =
+    typeof searchParams.search === "string" ? searchParams.search.trim() : "";
 
-  const searchFor = searchParams.get("search");
-  useEffect(() => {
-    const fetchRestaurants = async () => {
-      if (!searchFor) return;
-      const response = await SearchForRestaurants(searchFor);
-      setRestaurants(response);
-    };
-
-    fetchRestaurants();
-  }, [searchFor]);
+  const restaurants = search
+    ? await db.restaurant.findMany({
+        where: { name: { contains: search, mode: "insensitive" } },
+      })
+    : [];
 
   return (
     <ListPage

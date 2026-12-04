@@ -1,35 +1,33 @@
-"use server";
-
-import { redirect } from "next/navigation";
-import RestaurantItem from "../_components/restaurant_item";
-import ListPage from "../_components/vertical_list";
-import { authOptions } from "../_lib/auth";
-import { db } from "../_lib/prisma";
+import { Restaurant } from "@prisma/client";
 import { getServerSession } from "next-auth";
-import { RestaurantItemProps } from "../_types/Restaurant/RestaurantItemProps";
+import { redirect } from "next/navigation";
+import RestaurantItem from "@/app/_components/restaurant_item";
+import ListPage from "@/app/_components/vertical_list";
+import { authOptions } from "@/app/_lib/auth";
+import { db } from "@/app/_lib/prisma";
 
-const renderRestaurant = (restaurant: RestaurantItemProps) => {
-  console.log(restaurant, "restaurant");
-  return (
-    <RestaurantItem
-      key={restaurant.id}
-      restaurant={JSON.parse(JSON.stringify(restaurant))}
-      className="min-w-full max-w-full"
-    />
-  );
-};
+const renderRestaurant = (restaurant: Restaurant) => (
+  <RestaurantItem
+    key={restaurant.id}
+    restaurant={restaurant}
+    className="min-w-full max-w-full"
+  />
+);
 
 const FavoriteRestaurantsPage = async () => {
   const session = await getServerSession(authOptions);
-  if (!session?.user) {
-    return redirect("/");
-  }
-  const favoriteRestaurants = await db.user.findMany({});
+  if (!session?.user) redirect("/");
+
+  const favorites = await db.favoriteRestaurants.findMany({
+    where: { userId: session.user.id },
+    select: { restaurant: true },
+    orderBy: { createdAt: "desc" },
+  });
 
   return (
     <ListPage
       title="Restaurantes Favoritos"
-      data={JSON.parse(JSON.stringify([]))}
+      data={favorites.map(({ restaurant }) => restaurant)}
       renderItem={renderRestaurant}
       className="flex flex-col"
     />

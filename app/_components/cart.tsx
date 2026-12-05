@@ -8,8 +8,10 @@ import { Dialog, DialogContent } from "./ui/dialog";
 import { CheckCircle2Icon, Loader2Icon } from "lucide-react";
 import { Sheet, SheetContent } from "./ui/sheet";
 import { createOrder } from "../_actions/order";
-import { OrderStatus } from "@prisma/client";
 import { signIn, useSession } from "next-auth/react";
+
+const ORDER_ERROR_MESSAGE =
+  "Não foi possível finalizar o pedido. Tente novamente.";
 
 interface CartProps {
   isOpen: boolean;
@@ -37,34 +39,20 @@ const Cart = ({ isOpen, setOpen }: CartProps) => {
     setErrorMessage(null);
 
     try {
-      const restaurant = products[0].restaurant;
-      await createOrder({
-        subTotalPrice: orderInfo.subTotal,
-        totalDiscount: orderInfo.discount,
-        totalPrice: orderInfo.total,
-        deliveryFee: restaurant.deliveryFee,
-        deliveryTime: restaurant.deliveryTimeMinutes,
-        restaurant: {
-          connect: { id: restaurant.id },
-        },
-        status: OrderStatus.CONFIRMED,
-        user: {
-          connect: { id: data.user.id },
-        },
-        products: {
-          createMany: {
-            data: products.map((product) => ({
-              productId: product.id,
-              quantity: product.quantity,
-            })),
-          },
-        },
-      });
+      const result = await createOrder(
+        products.map(({ id, quantity }) => ({ productId: id, quantity })),
+      );
 
-      RemoveAllProductsFromCart();
-      setOpenDialog(true);
+      if (result.ok) {
+        RemoveAllProductsFromCart();
+        setOpenDialog(true);
+      } else if (result.error === "UNAUTHENTICATED") {
+        signIn();
+      } else {
+        setErrorMessage(ORDER_ERROR_MESSAGE);
+      }
     } catch {
-      setErrorMessage("Não foi possível finalizar o pedido. Tente novamente.");
+      setErrorMessage(ORDER_ERROR_MESSAGE);
     } finally {
       setIsSubmitLoading(false);
     }

@@ -16,7 +16,7 @@ const LikeButton = ({ restaurantId }: LikeButtonProps) => {
   const { data } = useSession();
   const pathname = usePathname();
 
-  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+  const handleClick = async (event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
 
     if (!data?.user) {
@@ -24,11 +24,12 @@ const LikeButton = ({ restaurantId }: LikeButtonProps) => {
       return;
     }
 
-    toggleFavoriteRestaurant({
-      userId: data.user.id,
+    const result = await toggleFavoriteRestaurant({
       restaurantId,
       callbackPath: pathname,
     });
+
+    if (!result.ok && result.error === "UNAUTHENTICATED") signIn();
   };
 
   return (

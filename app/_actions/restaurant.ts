@@ -1,46 +1,49 @@
 "use server";
 
+import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
-import { db } from "../_lib/prisma";
+import { authOptions } from "@/app/_lib/auth";
+import { db } from "@/app/_lib/prisma";
 
-interface IToggleFavoriteRestaurant {
-  userId: string;
+interface ToggleFavoriteRestaurantInput {
   restaurantId: string;
   callbackPath?: string;
 }
 
+export type ToggleFavoriteRestaurantResult =
+  | { ok: true }
+  | { ok: false; error: "UNAUTHENTICATED" | "INVALID_RESTAURANT" };
+
+/** Adds the restaurant to the signed-in user's favorites, or removes it if it is already there. */
 export const toggleFavoriteRestaurant = async ({
-  userId,
   restaurantId,
   callbackPath,
-}: IToggleFavoriteRestaurant) => {
-  const isFavorite = await db.favoriteRestaurants.findFirst({
-    where: {
-      userId,
-      restaurantId,
-    },
-  });
+}: ToggleFavoriteRestaurantInput): Promise<ToggleFavoriteRestaurantResult> => {
+  const session = await getServerSession(authOptions);
+  if (!session?.user) return { ok: false, error: "UNAUTHENTICATED" };
 
-  if (isFavorite) {
-    await db.favoriteRestaurants.delete({
-      where: {
-        userId_restaurantId: {
-          userId,
-          restaurantId,
-        },
-      },
-    });
-
-    revalidatePath(callbackPath || "/");
-    return;
+  if (typeof restaurantId !== "string" || !restaurantId) {
+    return { ok: false, error: "INVALID_RESTAURANT" };
   }
 
-  await db.favoriteRestaurants.create({
-    data: {
-      userId,
-      restaurantId,
-    },
+  const userId = session.user.id;
+  const { count: removed } = await db.favoriteRestaurants.deleteMany({
+    where: { userId, restaurantId },
   });
 
-  revalidatePath(callbackPath || "/");
+  if (removed === 0) {
+    const restaurant = await db.restaurant.findUnique({
+      where: { id: restaurantId },
+      select: { id: true },
+    });
+    if (!restaurant) return { ok: false, error: "INVALID_RESTAURANT" };
+
+    await db.favoriteRestaurants.create({ data: { userId, restaurantId } });
+  }
+
+  const isLocalPath =
+    typeof callbackPath === "string" && callbackPath.startsWith("/");
+  revalidatePath(isLocalPath ? callbackPath : "/");
+
+  return { ok: true };
 };

@@ -1,0 +1,132 @@
+import { expect, test } from "@playwright/test";
+import { db } from "./support/db";
+
+const restaurantCards = 'a[href^="/restaurants/"]';
+
+test.describe("visitante navegando", () => {
+  test("0: home abre com os dados do seed", async ({ page }) => {
+    await page.goto("/");
+
+    await expect(page).toHaveURL("/");
+    await expect(page.locator('a[href^="/categories/"]')).toHaveCount(
+      await db.category.count(),
+    );
+    await expect(
+      page.getByRole("heading", { name: "Restaurantes recomendados" }),
+    ).toBeVisible();
+    await expect(page.locator(restaurantCards).first()).toBeVisible();
+  });
+
+  test("A2: restaurantes recomendados abrem sem login", async ({ page }) => {
+    await page.goto("/restaurants/recommended");
+
+    await expect(page).toHaveURL("/restaurants/recommended");
+    await expect(page.locator(restaurantCards)).toHaveCount(
+      await db.restaurant.count({ where: { deliveryFee: { lte: 5 } } }),
+    );
+  });
+
+  test("A1/A3: busca pela home lista os restaurantes encontrados", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByPlaceholder("Buscar Restaurantes").fill("Pizza");
+    await page.keyboard.press("Enter");
+
+    await expect(page).toHaveURL("/restaurants?search=Pizza");
+    await expect(page.locator(restaurantCards).first()).toBeVisible();
+  });
+
+  test("A1/A3: busca ignora maiúsculas e minúsculas", async ({ page }) => {
+    const expected = await db.restaurant.findMany({
+      where: { name: { contains: "burguer", mode: "insensitive" } },
+    });
+
+    await page.goto("/restaurants?search=BURGUER");
+
+    await expect(page.locator(restaurantCards)).toHaveCount(expected.length);
+    for (const restaurant of expected) {
+      await expect(
+        page.getByRole("link", { name: new RegExp(restaurant.name) }),
+      ).toBeVisible();
+    }
+  });
+
+  test("A1/A3: busca sem resultado mostra a lista vazia", async ({ page }) => {
+    await page.goto("/restaurants?search=xyzabc");
+
+    await expect(
+      page.getByRole("heading", { name: "Restaurantes Encontrados" }),
+    ).toBeVisible();
+    await expect(page.locator(restaurantCards)).toHaveCount(0);
+  });
+
+  test("A2: página de produto abre sem login", async ({ page }) => {
+    const product = await db.product.findFirstOrThrow({
+      orderBy: { name: "asc" },
+    });
+
+    await page.goto(`/products/${product.id}`);
+
+    await expect(page.getByText(product.name).first()).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Adicionar ao carrinho" }),
+    ).toBeVisible();
+  });
+});
+
+test.describe("A5: página do restaurante", () => {
+  const findRestaurant = () =>
+    db.restaurant.findFirstOrThrow({
+      where: { name: "Omni Burguer" },
+      include: { categories: true },
+    });
+
+  test("mostra uma seção por categoria", async ({ page }) => {
+    const restaurant = await findRestaurant();
+
+    await page.goto(`/restaurants/${restaurant.id}`);
+
+    await expect(
+      page.getByRole("heading", { name: "Mais Pedidos" }),
+    ).toBeVisible();
+    for (const category of restaurant.categories) {
+      await expect(
+        page.getByRole("heading", { name: category.name, exact: true }),
+      ).toBeVisible();
+    }
+  });
+
+  for (const kept of [1, 0]) {
+    test(`abre com ${kept} categoria(s)`, async ({ page }) => {
+      const restaurant = await findRestaurant();
+      const removed = restaurant.categories.slice(kept);
+      const ids = removed.map(({ id }) => ({ id }));
+
+      await db.restaurant.update({
+        where: { id: restaurant.id },
+        data: { categories: { disconnect: ids } },
+      });
+
+      try {
+        const response = await page.goto(`/restaurants/${restaurant.id}`);
+
+        expect(response?.status()).toBe(200);
+        await expect(page.getByText(restaurant.name).first()).toBeVisible();
+        await expect(
+          page.getByRole("heading", { name: "Mais Pedidos" }),
+        ).toHaveCount(kept > 0 ? 1 : 0);
+        for (const category of removed) {
+          await expect(
+            page.getByRole("heading", { name: category.name, exact: true }),
+          ).toHaveCount(0);
+        }
+      } finally {
+        await db.restaurant.update({
+          where: { id: restaurant.id },
+          data: { categories: { connect: ids } },
+        });
+      }
+    });
+  }
+});

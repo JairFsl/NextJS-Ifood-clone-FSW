@@ -7,7 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:e2e:server": "tsx e2e/support/prepare_database.ts && next build && next start --port 3100"
   },
   "prisma": {
     "seed": "tsx ./prisma/seed.ts"
@@ -30,7 +33,8 @@
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
-    "@types/node": "^20",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^22.20.7",
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "eslint": "^8",
@@ -43,7 +47,8 @@
     "prisma": "^5.13.0",
     "tailwindcss": "^3.4.1",
     "tsx": "^4.23.15",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@11.20.0"
 }

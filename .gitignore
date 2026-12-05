@@ -36,3 +36,9 @@ yarn-error.log*
 next-env.d.ts
 
 .env
+
+# end-to-end tests
+/.next-e2e/
+/test-results/
+/playwright-report/
+/blob-report/

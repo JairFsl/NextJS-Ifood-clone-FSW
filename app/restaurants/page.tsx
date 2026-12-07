@@ -1,16 +1,16 @@
-import { Restaurant } from "@prisma/client";
 import RestaurantItem from "@/app/_components/restaurant_item";
 import ListPage from "@/app/_components/vertical_list";
 import { db } from "@/app/_lib/prisma";
+import { getRestaurantCards, RestaurantCard } from "@/app/_lib/restaurant";
 
 interface RestaurantsPageProps {
   searchParams: { search?: string | string[] };
 }
 
-const renderItem = (restaurant: Restaurant) => (
+const renderItem = (card: RestaurantCard) => (
   <RestaurantItem
-    key={restaurant.id}
-    restaurant={restaurant}
+    key={card.restaurant.id}
+    {...card}
     className="min-w-full max-w-full"
   />
 );
@@ -25,10 +25,12 @@ const RestaurantsPage = async ({ searchParams }: RestaurantsPageProps) => {
       })
     : [];
 
+  const cards = await getRestaurantCards(restaurants);
+
   return (
     <ListPage
       title="Restaurantes Encontrados"
-      data={restaurants}
+      data={cards}
       renderItem={renderItem}
       className="flex flex-col"
     />

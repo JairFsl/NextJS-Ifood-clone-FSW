@@ -5,6 +5,7 @@ import HorizontalList from "@/app/_components/horizontal_list";
 import { Badge } from "@/app/_components/ui/badge";
 import { Card } from "@/app/_components/ui/card";
 import { db } from "@/app/_lib/prisma";
+import { formatRating } from "@/app/_lib/review";
 import { formatPrice } from "@/app/_lib/utils";
 import { RestaurantItemProps } from "@/app/_types/Restaurant/RestaurantItemProps.d";
 
@@ -12,9 +13,13 @@ const PRODUCTS_PER_LIST = 10;
 
 interface RestaurantDetailsProps {
   restaurant: RestaurantItemProps;
+  rating: number | null;
 }
 
-const RestaurantDetails = async ({ restaurant }: RestaurantDetailsProps) => {
+const RestaurantDetails = async ({
+  restaurant,
+  rating,
+}: RestaurantDetailsProps) => {
   const products = await db.product.findMany({
     where: {
       restaurantId: restaurant.id,
@@ -53,9 +58,13 @@ const RestaurantDetails = async ({ restaurant }: RestaurantDetailsProps) => {
           </span>
         </div>
 
-        <Badge variant={"outline"} className="gap-2 bg-foreground text-white">
+        <Badge
+          variant={"outline"}
+          data-testid="restaurant-rating"
+          className="gap-2 bg-foreground text-white"
+        >
           <StarIcon size={20} fill="#ffd900" strokeWidth={0} />
-          5.0
+          {formatRating(rating)}
         </Badge>
       </div>
 

@@ -1,17 +1,15 @@
 import RestaurantItem from "@/app/_components/restaurant_item";
 import { db } from "@/app/_lib/prisma";
 import ListPage from "@/app/_components/vertical_list";
-import { RestaurantItemProps } from "@/app/_types/Restaurant/RestaurantItemProps.d";
+import { getRestaurantCards, RestaurantCard } from "@/app/_lib/restaurant";
 
-const renderItem = (restaurant: RestaurantItemProps) => {
-  return (
-    <RestaurantItem
-      key={restaurant.id}
-      restaurant={JSON.parse(JSON.stringify(restaurant))}
-      className="min-w-full max-w-full"
-    />
-  );
-};
+const renderItem = (card: RestaurantCard) => (
+  <RestaurantItem
+    key={card.restaurant.id}
+    {...card}
+    className="min-w-full max-w-full"
+  />
+);
 
 const RecommendedRestaurants = async () => {
   const restaurants = await db.restaurant.findMany({
@@ -26,10 +24,12 @@ const RecommendedRestaurants = async () => {
     },
   });
 
+  const cards = await getRestaurantCards(restaurants);
+
   return (
     <ListPage
       title="Restaurantes Recomendados"
-      data={JSON.parse(JSON.stringify(restaurants))}
+      data={cards}
       renderItem={renderItem}
       className="flex flex-col"
     />

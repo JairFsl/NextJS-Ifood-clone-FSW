@@ -4,6 +4,7 @@ import RestaurantItem from "./restaurant_item";
 import { RestaurantItemProps } from "../_types/Restaurant/RestaurantItemProps.d";
 import { ProductsItemProps } from "../_types/Product/ProductsItemProps.d";
 import { db } from "../_lib/prisma";
+import { getRestaurantCards, RestaurantCard } from "../_lib/restaurant";
 
 interface ListProps {
   restaurant?: boolean;
@@ -20,14 +21,18 @@ const renderProduct = (product: ProductsItemProps) => {
   );
 };
 
-const renderRestaurant = (restaurant: RestaurantItemProps) => {
-  return (
-    <RestaurantItem
-      restaurant={JSON.parse(JSON.stringify(restaurant))}
-      key={restaurant.id}
-    />
-  );
-};
+const renderRestaurant = ({
+  restaurant,
+  isFavorite,
+  rating,
+}: RestaurantCard) => (
+  <RestaurantItem
+    key={restaurant.id}
+    restaurant={restaurant}
+    isFavorite={isFavorite}
+    rating={rating}
+  />
+);
 
 const HorizontalList = async ({
   restaurant = false,
@@ -68,15 +73,16 @@ const HorizontalList = async ({
     }
   };
 
-  let itemList = await getList();
+  const itemList = await getList();
+  const items = product
+    ? (itemList as ProductsItemProps[]).map(renderProduct)
+    : (await getRestaurantCards(itemList as RestaurantItemProps[])).map(
+        renderRestaurant,
+      );
 
   return (
     <div className="flex gap-4 overflow-x-scroll px-5 [&::-webkit-scrollbar]:hidden">
-      {itemList.map((item) =>
-        product
-          ? renderProduct(item as ProductsItemProps)
-          : renderRestaurant(item as RestaurantItemProps),
-      )}
+      {items}
     </div>
   );
 };

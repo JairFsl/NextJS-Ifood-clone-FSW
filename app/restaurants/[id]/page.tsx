@@ -1,7 +1,8 @@
-import { db } from "@/app/_lib/prisma";
 import { notFound } from "next/navigation";
-import RestaurantImage from "./_components/restaurant_image";
+import { db } from "@/app/_lib/prisma";
+import { getRestaurantCards } from "@/app/_lib/restaurant";
 import RestaurantDetails from "./_components/restaurant_details";
+import RestaurantImage from "./_components/restaurant_image";
 
 interface RestaurantsPageProps {
   params: {
@@ -21,12 +22,17 @@ const RestaurantsPage = async ({ params: { id } }: RestaurantsPageProps) => {
 
   if (!restaurant) return notFound();
 
+  const [{ isFavorite, rating }] = await getRestaurantCards([restaurant]);
+  const serializedRestaurant = JSON.parse(JSON.stringify(restaurant));
+
   return (
     <div>
-      {/* IMAGE */}
-      <RestaurantImage restaurant={JSON.parse(JSON.stringify(restaurant))} />
+      <RestaurantImage
+        restaurant={serializedRestaurant}
+        isFavorite={isFavorite}
+      />
 
-      <RestaurantDetails restaurant={JSON.parse(JSON.stringify(restaurant))} />
+      <RestaurantDetails restaurant={serializedRestaurant} rating={rating} />
     </div>
   );
 };

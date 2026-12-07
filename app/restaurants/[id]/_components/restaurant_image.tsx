@@ -1,16 +1,18 @@
 "use client";
 
-import { Button } from "@/app/_components/ui/button";
 import { Restaurant } from "@prisma/client";
-import { ChevronLeftIcon, HeartIcon } from "lucide-react";
+import { ChevronLeftIcon } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import LikeButton from "@/app/_components/like_button";
+import { Button } from "@/app/_components/ui/button";
 
 interface RestaurantImageProps {
   restaurant: Restaurant;
+  isFavorite: boolean;
 }
 
-const RestaurantImage = ({ restaurant }: RestaurantImageProps) => {
+const RestaurantImage = ({ restaurant, isFavorite }: RestaurantImageProps) => {
   const router = useRouter();
   return (
     <div className="relative h-[250px] w-full">
@@ -32,12 +34,11 @@ const RestaurantImage = ({ restaurant }: RestaurantImageProps) => {
           <ChevronLeftIcon />
         </Button>
 
-        <Button
-          size={"icon"}
-          className="rounded-full bg-muted-foreground text-black"
-        >
-          <HeartIcon fill="#fff" strokeWidth={0} />
-        </Button>
+        <LikeButton
+          restaurantId={restaurant.id}
+          isFavorite={isFavorite}
+          className="static h-10 w-10"
+        />
       </div>
     </div>
   );

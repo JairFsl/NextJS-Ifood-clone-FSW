@@ -2,15 +2,23 @@ import { AlarmClockIcon, BikeIcon, StarIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Restaurant } from "@prisma/client";
+import { formatRating } from "@/app/_lib/review";
 import { cn, formatPrice } from "@/app/_lib/utils";
 import LikeButton from "./like_button";
 
-interface ItemProps {
+interface RestaurantItemProps {
   restaurant: Restaurant;
+  isFavorite: boolean;
+  rating: number | null;
   className?: string;
 }
 
-const RestaurantItem = ({ restaurant, className }: ItemProps) => {
+const RestaurantItem = ({
+  restaurant,
+  isFavorite,
+  rating,
+  className,
+}: RestaurantItemProps) => {
   return (
     <Link
       href={`/restaurants/${restaurant.id}`}
@@ -27,12 +35,15 @@ const RestaurantItem = ({ restaurant, className }: ItemProps) => {
             className="rounded-lg object-cover shadow-sm"
           />
 
-          <div className="absolute left-2 top-2 flex items-center gap-0.5 rounded-xl bg-white px-2 text-black">
+          <div
+            data-testid="restaurant-rating"
+            className="absolute left-2 top-2 flex items-center gap-0.5 rounded-xl bg-white px-2 text-black"
+          >
             <StarIcon size={20} fill="#ffd900" strokeWidth={0} />
-            5.0
+            {formatRating(rating)}
           </div>
 
-          <LikeButton restaurantId={restaurant.id} />
+          <LikeButton restaurantId={restaurant.id} isFavorite={isFavorite} />
         </div>
 
         <div className="flex flex-col gap-2">

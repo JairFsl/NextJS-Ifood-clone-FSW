@@ -14,6 +14,8 @@ const renderItem = (product: ProductsItemProps) => (
 
 export const metadata: Metadata = { title: "Ofertas Recomendadas" };
 
+export const revalidate = 300;
+
 const RecommendedProducts = async () => {
   const products = await db.product.findMany({
     where: {

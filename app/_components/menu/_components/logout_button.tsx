@@ -1,11 +1,20 @@
 "use client";
 
+import { useContext } from "react";
 import { LogOutIcon } from "lucide-react";
-import { Button } from "../../ui/button";
 import { signOut } from "next-auth/react";
+import { CartContext } from "@/app/_context/cart";
+import { Button } from "../../ui/button";
 
+/** Signs out and empties the saved cart, so the next person on this browser does not see it. */
 const LogOutButton = () => {
-  const handleSignOutClick = () => signOut();
+  const { clearCart } = useContext(CartContext);
+
+  const handleSignOutClick = () => {
+    clearCart();
+    signOut();
+  };
+
   return (
     <>
       <div className="mt-2 border border-solid"></div>

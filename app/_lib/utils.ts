@@ -54,8 +54,7 @@ export function getOrderInfo(products: CartProduct[]) {
     return acc + price;
   }, 0);
 
-  const delivery =
-    products.length > 0 ? Number(products[0].restaurant.deliveryFee) : 0;
+  const delivery = products.length > 0 ? products[0].deliveryFee : 0;
 
   const discount = products.reduce((acc, product) => {
     let price = Number(product.price);

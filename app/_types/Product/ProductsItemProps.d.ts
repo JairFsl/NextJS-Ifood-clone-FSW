@@ -4,6 +4,12 @@ export interface ProductsItemProps extends Product {
   restaurant: Restaurant;
 }
 
-export interface CartProduct extends ProductsItemProps {
+export interface CartProduct
+  extends Pick<
+    Product,
+    "id" | "name" | "imageUrl" | "discountPercentage" | "restaurantId"
+  > {
+  price: number;
+  deliveryFee: number;
   quantity: number;
 }

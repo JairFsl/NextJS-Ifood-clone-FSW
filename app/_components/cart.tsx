@@ -19,8 +19,7 @@ interface CartProps {
 }
 
 const Cart = ({ isOpen, setOpen }: CartProps) => {
-  const { products, orderInfo, RemoveAllProductsFromCart } =
-    useContext(CartContext);
+  const { products, orderInfo, clearCart } = useContext(CartContext);
 
   const { data } = useSession();
 
@@ -44,7 +43,7 @@ const Cart = ({ isOpen, setOpen }: CartProps) => {
       );
 
       if (result.ok) {
-        RemoveAllProductsFromCart();
+        clearCart();
         setOpenDialog(true);
       } else if (result.error === "UNAUTHENTICATED") {
         signIn();
@@ -65,10 +64,7 @@ const Cart = ({ isOpen, setOpen }: CartProps) => {
         <div className="mt-4 flex h-full flex-col justify-between -space-y-7">
           <div className="mb-6 h-full flex-auto overflow-y-scroll [&::-webkit-scrollbar]:hidden">
             {products.map((product) => (
-              <CartItem
-                cartProduct={JSON.parse(JSON.stringify(product))}
-                key={product.id}
-              />
+              <CartItem cartProduct={product} key={product.id} />
             ))}
           </div>
 

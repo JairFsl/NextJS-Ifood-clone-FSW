@@ -28,7 +28,7 @@ import Cart from "@/app/_components/cart";
 import Link from "next/link";
 
 const OrderItem = ({ order }: IOrderItem) => {
-  const { addProductToCart, products } = useContext(CartContext);
+  const { addProductsToCart, products } = useContext(CartContext);
 
   const [openCart, setOpenCart] = useState<boolean>(false);
   const [openDialog, setOpenDialog] = useState<boolean>(false);
@@ -76,14 +76,10 @@ const OrderItem = ({ order }: IOrderItem) => {
   };
 
   const addToCart = ({ emptyCart }: { emptyCart?: boolean }) => {
-    order.products.forEach((product) => {
-      addProductToCart({
-        product: product.product,
-        quantity: product.quantity,
-        emptyCart,
-      });
-    });
-
+    addProductsToCart(
+      order.products.map(({ product, quantity }) => ({ product, quantity })),
+      { emptyCart },
+    );
     setOpenCart(true);
   };
 
@@ -104,7 +100,6 @@ const OrderItem = ({ order }: IOrderItem) => {
     <>
       <Card>
         <CardContent className="p-5">
-          {/* STATUS */}
           <div
             className={cn(
               "mb-1 w-32 rounded-full px-1 text-center",
@@ -118,7 +113,6 @@ const OrderItem = ({ order }: IOrderItem) => {
             </span>
           </div>
 
-          {/* RESTAURANT */}
           <Link
             href={`/restaurants/${order.restaurantId}`}
             className="flex h-10 flex-row items-center justify-between"
@@ -137,7 +131,6 @@ const OrderItem = ({ order }: IOrderItem) => {
 
           <div className="my-3 border border-solid"></div>
 
-          {/* PRODUCTS */}
           <div className="flex flex-col items-center justify-center">
             {order.products.map((product) => (
               <div
@@ -156,7 +149,6 @@ const OrderItem = ({ order }: IOrderItem) => {
 
           <div className="my-3 border border-solid"></div>
 
-          {/* PRICE */}
           <div className="flex flex-row items-center justify-between">
             <span className="font-semibold">
               {formatPrice(Number(order.totalPrice))}

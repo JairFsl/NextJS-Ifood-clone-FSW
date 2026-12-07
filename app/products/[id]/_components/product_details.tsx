@@ -35,7 +35,7 @@ interface ProductDetailsProps {
 }
 
 const ProductDetails = ({ product }: ProductDetailsProps) => {
-  const { products, addProductToCart } = useContext(CartContext);
+  const { products, addProductsToCart } = useContext(CartContext);
   const [quantity, setQuantity] = useState<number>(1);
   const [openCart, setOpenCart] = useState<boolean>(false);
   const [openDialog, setOpenDialog] = useState<boolean>(false);
@@ -53,7 +53,7 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
     });
 
   const addToCart = ({ emptyCart }: { emptyCart?: boolean }) => {
-    addProductToCart({ product, quantity, emptyCart });
+    addProductsToCart([{ product, quantity }], { emptyCart });
     setOpenCart(true);
   };
 

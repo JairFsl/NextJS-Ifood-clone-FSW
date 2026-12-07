@@ -1,116 +1,111 @@
 "use client";
 
-import { createContext, ReactNode, useState } from "react";
+import { createContext, ReactNode, useEffect, useMemo, useState } from "react";
+import {
+  addToCart,
+  changeCartQuantity,
+  parseStoredCart,
+  toCartProduct,
+} from "@/app/_lib/cart";
+import { getOrderInfo } from "@/app/_lib/utils";
 import {
   CartProduct,
   ProductsItemProps,
-} from "../_types/Product/ProductsItemProps.d";
-import { getOrderInfo } from "../_lib/utils";
+} from "@/app/_types/Product/ProductsItemProps.d";
 
-interface IAddProductToCart {
+const CART_STORAGE_KEY = "fsw-ifood:cart:v1";
+
+interface CartItemInput {
   product: ProductsItemProps;
   quantity: number;
+}
+
+interface AddToCartOptions {
   emptyCart?: boolean;
 }
 
-interface ICartContext {
+interface CartContextValue {
   products: CartProduct[];
-  addProductToCart: ({
-    product,
-    quantity,
-    emptyCart,
-  }: IAddProductToCart) => void;
+  orderInfo: ReturnType<typeof getOrderInfo>;
+  addProductsToCart: (
+    items: CartItemInput[],
+    options?: AddToCartOptions,
+  ) => void;
   changeProductQuantity: (productId: string, quantity: number) => void;
-  RemoveProductFromCart: (productId: string) => void;
-  RemoveAllProductsFromCart: () => void;
-  orderInfo: {
-    subTotal: number;
-    total: number;
-    delivery: number;
-    discount: number;
-    quantity: number;
-  };
+  removeProductFromCart: (productId: string) => void;
+  clearCart: () => void;
 }
 
-export const CartContext = createContext<ICartContext>({
+export const CartContext = createContext<CartContextValue>({
   products: [],
-  addProductToCart: () => {},
+  orderInfo: getOrderInfo([]),
+  addProductsToCart: () => {},
   changeProductQuantity: () => {},
-  RemoveProductFromCart: () => {},
-  RemoveAllProductsFromCart: () => {},
-  orderInfo: {
-    subTotal: 0,
-    total: 0,
-    delivery: 0,
-    discount: 0,
-    quantity: 0,
-  },
+  removeProductFromCart: () => {},
+  clearCart: () => {},
 });
 
+const readStoredCart = () => {
+  try {
+    return parseStoredCart(localStorage.getItem(CART_STORAGE_KEY));
+  } catch {
+    return [];
+  }
+};
+
+const writeStoredCart = (products: CartProduct[]) => {
+  try {
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(products));
+  } catch {}
+};
+
+/** Holds the cart and keeps it in localStorage, so it survives reloads and the sign-in redirect. */
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [products, setProducts] = useState<CartProduct[]>([]);
-  const orderInfo = getOrderInfo(products);
+  const [isRestored, setIsRestored] = useState(false);
 
-  const addProductToCart = ({
-    product,
-    quantity,
-    emptyCart,
-  }: IAddProductToCart) => {
-    emptyCart && setProducts([]);
+  useEffect(() => {
+    setProducts(readStoredCart());
+    setIsRestored(true);
 
-    const isProductInCart = products.some((p) => p.id === product.id);
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === CART_STORAGE_KEY) {
+        setProducts(parseStoredCart(event.newValue));
+      }
+    };
 
-    if (isProductInCart) {
-      setProducts((prev) =>
-        prev.map((p) => {
-          if (p.id === product.id) {
-            return {
-              ...p,
-              quantity: p.quantity + quantity,
-            };
-          }
-          return p;
-        }),
-      );
-    } else {
-      setProducts((prev) => [...prev, { ...product, quantity }]);
-    }
-  };
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
 
-  const changeProductQuantity = (productId: string, quantity: number) => {
-    setProducts((prev) =>
-      prev.map((p) => {
-        if (p.id === productId) {
-          return {
-            ...p,
-            quantity,
-          };
-        }
-        return p;
-      }),
-    );
-  };
+  useEffect(() => {
+    if (isRestored) writeStoredCart(products);
+  }, [products, isRestored]);
 
-  const RemoveProductFromCart = (productId: string) => {
-    setProducts((prev) => prev.filter((p) => p.id !== productId));
-  };
-
-  const RemoveAllProductsFromCart = () => {
-    setProducts([]);
-  };
-
-  return (
-    <CartContext.Provider
-      value={{
-        orderInfo,
-        products,
-        addProductToCart,
-        changeProductQuantity,
-        RemoveProductFromCart,
-        RemoveAllProductsFromCart,
-      }}
-    >
-      {children}
-    </CartContext.Provider>
+  const actions = useMemo(
+    () => ({
+      addProductsToCart: (
+        items: CartItemInput[],
+        { emptyCart = false }: AddToCartOptions = {},
+      ) => {
+        const newProducts = items.map(({ product, quantity }) =>
+          toCartProduct(product, quantity),
+        );
+        setProducts((prev) => addToCart(prev, newProducts, emptyCart));
+      },
+      changeProductQuantity: (productId: string, quantity: number) =>
+        setProducts((prev) => changeCartQuantity(prev, productId, quantity)),
+      removeProductFromCart: (productId: string) =>
+        setProducts((prev) => prev.filter(({ id }) => id !== productId)),
+      clearCart: () => setProducts([]),
+    }),
+    [],
   );
+
+  const value = useMemo(
+    () => ({ products, orderInfo: getOrderInfo(products), ...actions }),
+    [products, actions],
+  );
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 };

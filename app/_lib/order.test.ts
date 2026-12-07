@@ -1,8 +1,8 @@
 import { Prisma } from "@prisma/client";
 import { describe, expect, it } from "vitest";
+import { MAX_ITEM_QUANTITY } from "@/app/_lib/cart";
 import {
   calculateOrderTotals,
-  MAX_ITEM_QUANTITY,
   MAX_ORDER_ITEMS,
   parseOrderItems,
 } from "@/app/_lib/order";

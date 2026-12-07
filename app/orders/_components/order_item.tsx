@@ -18,6 +18,7 @@ import {
 import { Button } from "@/app/_components/ui/button";
 import { Card, CardContent } from "@/app/_components/ui/card";
 import { CartContext } from "@/app/_context/cart";
+import { ORDER_STATUSES } from "@/app/_lib/order_status";
 import { cn, formatPrice } from "@/app/_lib/utils";
 import { IOrderItem } from "@/app/_types/Order/OrderItem";
 import { ChevronRightIcon } from "lucide-react";
@@ -30,46 +31,7 @@ const OrderItem = ({ order, review }: IOrderItem) => {
 
   const [openAlertDialog, setOpenAlertDialog] = useState<boolean>(false);
 
-  const statusInfo = () => {
-    switch (order.status) {
-      case "CONFIRMED":
-        return {
-          text: "Confirmado",
-          textColor: "text-white",
-          statusColor: "bg-[#4CAF50]",
-        };
-      case "CANCELED":
-        return {
-          text: "Cancelado",
-          textColor: "text-white",
-          statusColor: "bg-[#F44336]",
-        };
-      case "PREPARING":
-        return {
-          text: "Preparando",
-          textColor: "text-white",
-          statusColor: "bg-[#FFEB3B]",
-        };
-      case "DELIVERING":
-        return {
-          text: "Em transporte",
-          textColor: "text-white",
-          statusColor: "bg-[#2196F3]",
-        };
-      case "FINISHED":
-        return {
-          text: "Finalizado",
-          textColor: "text-white",
-          statusColor: "bg-[#9E9E9E]",
-        };
-      default:
-        return {
-          text: "Finalizado",
-          textColor: "text-white",
-          statusColor: "bg-[#EEEEEE]",
-        };
-    }
-  };
+  const status = ORDER_STATUSES[order.status];
 
   const addToCart = ({ emptyCart }: { emptyCart?: boolean }) => {
     addProductsToCart(
@@ -99,13 +61,11 @@ const OrderItem = ({ order, review }: IOrderItem) => {
           <div
             className={cn(
               "mb-1 w-32 rounded-full px-1 text-center",
-              statusInfo().statusColor,
+              status.className,
             )}
           >
-            <span
-              className={cn("text-sm font-semibold", statusInfo().textColor)}
-            >
-              {statusInfo().text}
+            <span className="text-sm font-semibold text-white">
+              {status.label}
             </span>
           </div>
 

@@ -40,7 +40,7 @@ const MenuPage = ({ categories }: MenuPageProps) => {
           <LogInButton />
         )}
 
-        {user && <RoutesButton />}
+        {user && <RoutesButton isAdmin={user.role === "ADMIN"} />}
 
         <div className="mt-2 border border-solid"></div>
 

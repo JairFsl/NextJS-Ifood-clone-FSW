@@ -10,7 +10,8 @@
     "prepare": "husky",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:e2e:server": "tsx e2e/support/prepare_database.ts && next build && next start --port 3100"
+    "test:e2e:server": "tsx e2e/support/prepare_database.ts && next build && next start --port 3100",
+    "admin:grant": "tsx prisma/grant_admin.ts"
   },
   "prisma": {
     "seed": "tsx ./prisma/seed.ts"

@@ -151,6 +151,32 @@ test.describe("logado", () => {
     );
   });
 
+  test("H3: a mesma sacola abre pelo banner, pelo header e por Meus Pedidos", async ({
+    page,
+  }) => {
+    const { restaurant, products } = await createTestOrder({
+      restaurantName: "Pizza Hut",
+      productCount: 2,
+    });
+    const [{ product }] = products;
+    const closeCart = () => page.keyboard.press("Escape");
+
+    await page.goto("/orders");
+    await page.getByRole("button", { name: "Adicionar à Sacola" }).click();
+    await expect(cartSheet(page).getByText(product.name)).toBeVisible();
+    await closeCart();
+    await expect(cartSheet(page)).toHaveCount(0);
+
+    await openHeaderCart(page);
+    await expect(cartSheet(page).getByText(product.name)).toBeVisible();
+    await closeCart();
+
+    await page.goto(`/restaurants/${restaurant.id}`);
+    await page.getByRole("button", { name: "Ver Sacola" }).click();
+    await expect(cartSheet(page)).toHaveCount(1);
+    await expect(cartSheet(page).getByText(product.name)).toBeVisible();
+  });
+
   test("C11: sair da conta limpa a sacola salva", async ({ page, baseURL }) => {
     await page.route("**/api/auth/signout", (route) =>
       route.fulfill({ json: { url: `${baseURL}/` } }),

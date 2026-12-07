@@ -235,3 +235,25 @@ test.describe("D2: sugestões na página do produto", () => {
     );
   });
 });
+
+test("H1: ofertas recomendadas são regeneradas a cada 5 minutos", async ({
+  page,
+}) => {
+  const response = await page.goto("/products/recommended");
+
+  expect(response?.headers()["cache-control"]).toContain("s-maxage=300");
+});
+
+test("H2: % e _ na busca são procurados como texto", async ({ page }) => {
+  for (const term of ["%", "_", "%Pizza%"]) {
+    await page.goto(`/restaurants?search=${encodeURIComponent(term)}`);
+
+    await expect(page.locator(restaurantCards)).toHaveCount(0);
+    await expect(
+      page.getByText("Nenhum restaurante encontrado."),
+    ).toBeVisible();
+  }
+
+  await page.goto("/restaurants?search=Pizza%20Hut");
+  await expect(page.locator(restaurantCards)).toHaveCount(1);
+});

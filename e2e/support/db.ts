@@ -24,19 +24,22 @@ export async function resetTestUserData() {
     db.order.deleteMany({ where: { userId: TEST_USER.id } }),
     db.favoriteRestaurants.deleteMany({ where: { userId: TEST_USER.id } }),
     db.restaurantReview.deleteMany({ where: { userId: TEST_USER.id } }),
+    db.user.update({ where: { id: TEST_USER.id }, data: { role: "USER" } }),
   ]);
 }
 
 interface TestOrderOptions {
   restaurantName: string;
+  userId?: string;
   status?: OrderStatus;
   productCount?: number;
   createdAt?: Date;
 }
 
-/** Saves an order for the test user straight in the database, with quantities 1, 2, 3... */
+/** Saves an order (for the test user by default) straight in the database, with quantities 1, 2, 3... */
 export async function createTestOrder({
   restaurantName,
+  userId = TEST_USER.id,
   status = OrderStatus.CONFIRMED,
   productCount = 1,
   createdAt,
@@ -52,7 +55,7 @@ export async function createTestOrder({
 
   await db.order.create({
     data: {
-      userId: TEST_USER.id,
+      userId,
       restaurantId: restaurant.id,
       deliveryFee: restaurant.deliveryFee,
       deliveryTime: restaurant.deliveryTimeMinutes,

@@ -40,6 +40,11 @@ const RestaurantsPage = async ({ searchParams }: RestaurantsPageProps) => {
   return (
     <ListPage
       title="Restaurantes Encontrados"
+      emptyMessage={
+        search
+          ? "Nenhum restaurante encontrado."
+          : "Digite o nome de um restaurante para buscar."
+      }
       data={cards}
       renderItem={renderItem}
       className="flex flex-col"

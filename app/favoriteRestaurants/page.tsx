@@ -34,6 +34,7 @@ const FavoriteRestaurantsPage = async () => {
   return (
     <ListPage
       title="Restaurantes Favoritos"
+      emptyMessage="Você ainda não favoritou nenhum restaurante."
       data={cards}
       renderItem={renderRestaurant}
       className="flex flex-col"

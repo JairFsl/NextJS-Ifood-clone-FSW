@@ -47,7 +47,7 @@ const RestaurantsPage = async ({ searchParams }: RestaurantsPageProps) => {
       }
       data={cards}
       renderItem={renderItem}
-      className="flex flex-col"
+      layout="restaurants"
     />
   );
 };

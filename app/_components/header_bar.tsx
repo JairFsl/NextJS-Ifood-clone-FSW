@@ -64,7 +64,7 @@ const HeaderBar = ({ menuCategories }: HeaderBarProps) => {
       </div>
 
       <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
-        <SheetContent>
+        <SheetContent className="overflow-y-auto sm:max-w-md">
           <MenuPage categories={menuCategories} />
         </SheetContent>
       </Sheet>

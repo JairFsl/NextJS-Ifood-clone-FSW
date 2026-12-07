@@ -55,9 +55,10 @@ const ProductPage = async ({ params: { id } }: ProductPageProps) => {
 
   return (
     <div className="pb-20">
-      <ProductImage product={serializedProduct} />
-
-      <ProductDetails product={serializedProduct} />
+      <div className="md:grid md:grid-cols-2 md:gap-6 md:px-5 md:pt-6">
+        <ProductImage product={serializedProduct} />
+        <ProductDetails product={serializedProduct} />
+      </div>
 
       {suggestions.length > 0 && (
         <div className="py-6">

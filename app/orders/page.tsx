@@ -59,7 +59,7 @@ const OrdersPage = async () => {
       emptyMessage="Você ainda não fez nenhum pedido."
       data={serialize(orders)}
       renderItem={renderItem}
-      className="flex flex-col"
+      layout="orders"
     />
   );
 };

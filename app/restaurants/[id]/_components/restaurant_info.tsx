@@ -1,47 +1,20 @@
 import { AlarmClockIcon, BikeIcon, StarIcon } from "lucide-react";
 import Image from "next/image";
-import CartBanner from "@/app/restaurants/[id]/_components/cart_banner";
-import HorizontalList from "@/app/_components/horizontal_list";
 import { Badge } from "@/app/_components/ui/badge";
 import { Card } from "@/app/_components/ui/card";
-import { db } from "@/app/_lib/prisma";
 import { formatRating } from "@/app/_lib/review";
 import { formatPrice } from "@/app/_lib/utils";
 import { RestaurantItemProps } from "@/app/_types/Restaurant/RestaurantItemProps.d";
 
-const PRODUCTS_PER_LIST = 10;
-
-interface RestaurantDetailsProps {
+interface RestaurantInfoProps {
   restaurant: RestaurantItemProps;
   rating: number | null;
 }
 
-const RestaurantDetails = async ({
-  restaurant,
-  rating,
-}: RestaurantDetailsProps) => {
-  const products = await db.product.findMany({
-    where: {
-      restaurantId: restaurant.id,
-      categoryId: { in: restaurant.categories.map((category) => category.id) },
-    },
-    include: { restaurant: true },
-  });
-
-  const mostOrdered = products.slice(0, PRODUCTS_PER_LIST);
-
-  const productsByCategory = restaurant.categories
-    .map((category) => ({
-      category,
-      items: products
-        .filter((product) => product.categoryId === category.id)
-        .slice(0, PRODUCTS_PER_LIST),
-    }))
-    .filter(({ items }) => items.length > 0);
-
+const RestaurantInfo = ({ restaurant, rating }: RestaurantInfoProps) => {
   return (
-    <div className="relative z-20 mb-5 mt-[-20px] rounded-t-3xl bg-white [&::-webkit-scrollbar]:hidden">
-      <div className="flex flex-row items-center justify-between p-5">
+    <div className="relative z-20 mt-[-20px] rounded-t-3xl bg-white md:mt-0 md:rounded-none">
+      <div className="flex flex-row items-center justify-between p-5 md:pt-0">
         <div className="flex flex-row items-center gap-2">
           <div className="relative h-10 w-10">
             <Image
@@ -105,24 +78,8 @@ const RestaurantDetails = async ({
           </Badge>
         ))}
       </div>
-
-      {mostOrdered.length > 0 && (
-        <div className="py-6">
-          <h2 className="mx-5 pb-3 text-lg font-semibold">Mais Pedidos</h2>
-          <HorizontalList product data={mostOrdered} />
-        </div>
-      )}
-
-      {productsByCategory.map(({ category, items }) => (
-        <div key={category.id} className="py-6">
-          <h2 className="mx-5 pb-3 text-lg font-semibold">{category.name}</h2>
-          <HorizontalList product data={items} />
-        </div>
-      ))}
-
-      <CartBanner restaurantId={restaurant.id} />
     </div>
   );
 };
 
-export default RestaurantDetails;
+export default RestaurantInfo;

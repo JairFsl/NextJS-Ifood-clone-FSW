@@ -12,7 +12,7 @@ const Banner = (image: imageProps) => {
       alt={image.alt}
       height={0}
       width={0}
-      className="h-auto w-full object-contain"
+      className="aspect-[7/3] h-auto max-h-72 w-full object-contain"
       sizes="100vw"
       quality={100}
     />

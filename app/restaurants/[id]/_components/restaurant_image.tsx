@@ -15,7 +15,7 @@ interface RestaurantImageProps {
 const RestaurantImage = ({ restaurant, isFavorite }: RestaurantImageProps) => {
   const router = useRouter();
   return (
-    <div className="relative h-[250px] w-full">
+    <div className="relative h-[250px] w-full md:h-[360px] md:overflow-hidden md:rounded-2xl">
       <Image
         src={restaurant.imageUrl}
         alt={restaurant.name}

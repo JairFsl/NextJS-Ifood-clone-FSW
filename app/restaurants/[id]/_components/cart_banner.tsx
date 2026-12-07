@@ -23,7 +23,7 @@ const CartBanner = ({ restaurantId }: ICartBannerProps) => {
 
   return (
     <>
-      <div className="fixed bottom-0 z-30 w-full bg-white p-5">
+      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-screen-xl bg-white p-5">
         <div className="flex items-center justify-between">
           {/* VALUE */}
           <div className="flex flex-col items-center">

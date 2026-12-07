@@ -68,7 +68,7 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
 
   return (
     <>
-      <div className="relative z-20 mt-[-20px] rounded-t-3xl bg-white">
+      <div className="relative z-20 mt-[-20px] rounded-t-3xl bg-white md:mt-0 md:rounded-none">
         {/* RESTAURANT */}
         <Button
           asChild
@@ -169,7 +169,7 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
         </div>
       </div>
 
-      <div className="fixed bottom-0 z-30 w-full rotate-180 transform rounded-b-3xl bg-white p-5 shadow-md">
+      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-screen-xl rotate-180 transform rounded-b-3xl bg-white p-5 shadow-md">
         <div className="rotate-180">
           <BottomButton
             text="Adicionar ao carrinho"

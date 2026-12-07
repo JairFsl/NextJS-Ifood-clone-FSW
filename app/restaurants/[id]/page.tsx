@@ -4,8 +4,9 @@ import { cache } from "react";
 import { db } from "@/app/_lib/prisma";
 import { getRestaurantCards } from "@/app/_lib/restaurant";
 import { serialize } from "@/app/_lib/serialize";
-import RestaurantDetails from "./_components/restaurant_details";
 import RestaurantImage from "./_components/restaurant_image";
+import RestaurantInfo from "./_components/restaurant_info";
+import RestaurantProducts from "./_components/restaurant_products";
 
 interface RestaurantsPageProps {
   params: {
@@ -39,12 +40,15 @@ const RestaurantsPage = async ({ params: { id } }: RestaurantsPageProps) => {
 
   return (
     <div>
-      <RestaurantImage
-        restaurant={serializedRestaurant}
-        isFavorite={isFavorite}
-      />
+      <div className="md:grid md:grid-cols-2 md:items-center md:gap-6 md:px-5 md:pt-6">
+        <RestaurantImage
+          restaurant={serializedRestaurant}
+          isFavorite={isFavorite}
+        />
+        <RestaurantInfo restaurant={serializedRestaurant} rating={rating} />
+      </div>
 
-      <RestaurantDetails restaurant={serializedRestaurant} rating={rating} />
+      <RestaurantProducts restaurant={serializedRestaurant} />
     </div>
   );
 };

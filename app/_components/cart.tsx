@@ -59,7 +59,7 @@ const Cart = ({ isOpen, setOpen }: CartProps) => {
 
   return (
     <Sheet open={isOpen} onOpenChange={setOpen}>
-      <SheetContent>
+      <SheetContent className="sm:max-w-md">
         <h1 className="text-2xl font-semibold">Sacola</h1>
         <div className="mt-4 flex h-full flex-col justify-between -space-y-7">
           <div className="mb-6 h-full flex-auto overflow-y-scroll [&::-webkit-scrollbar]:hidden">

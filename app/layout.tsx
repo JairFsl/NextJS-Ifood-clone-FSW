@@ -26,7 +26,9 @@ export default function RootLayout({
         className={`overflow-y-scroll [&::-webkit-scrollbar]:hidden ${inter.className}`}
       >
         <AuthProvider>
-          <CartProvider>{children}</CartProvider>
+          <CartProvider>
+            <div className="mx-auto w-full max-w-screen-xl">{children}</div>
+          </CartProvider>
         </AuthProvider>
       </body>
     </html>

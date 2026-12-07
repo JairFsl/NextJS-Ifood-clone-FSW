@@ -13,7 +13,7 @@ interface ProductImageProps {
 const ProductImage = ({ product }: ProductImageProps) => {
   const router = useRouter();
   return (
-    <div className="relative h-[360px] w-full">
+    <div className="relative h-[360px] w-full md:overflow-hidden md:rounded-2xl">
       <Image
         src={product.imageUrl}
         alt={product.name}

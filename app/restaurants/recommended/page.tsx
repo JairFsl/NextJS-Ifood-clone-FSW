@@ -34,7 +34,7 @@ const RecommendedRestaurants = async () => {
       title="Restaurantes Recomendados"
       data={cards}
       renderItem={renderItem}
-      className="flex flex-col"
+      layout="restaurants"
     />
   );
 };

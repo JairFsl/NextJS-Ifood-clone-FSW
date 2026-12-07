@@ -21,7 +21,7 @@ export default async function Home() {
       <div className="px-5 pt-6">
         <Suspense
           fallback={
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
               {Array.from({ length: 6 }, (_, index) => (
                 <div
                   className="w-full animate-pulse space-y-2 rounded-lg"

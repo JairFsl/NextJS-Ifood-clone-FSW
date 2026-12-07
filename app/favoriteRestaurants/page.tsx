@@ -37,7 +37,7 @@ const FavoriteRestaurantsPage = async () => {
       emptyMessage="Você ainda não favoritou nenhum restaurante."
       data={cards}
       renderItem={renderRestaurant}
-      className="flex flex-col"
+      layout="restaurants"
     />
   );
 };

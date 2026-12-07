@@ -1,19 +1,16 @@
 "use client";
 
-import { useContext, useState } from "react";
+import { useContext } from "react";
 import { CartContext } from "../../../_context/cart";
 import { formatPrice } from "../../../_lib/utils";
 import BottomButton from "../../../_components/bottom_button";
-import Cart from "../../../_components/cart";
 
 interface ICartBannerProps {
   restaurantId: string;
 }
 
 const CartBanner = ({ restaurantId }: ICartBannerProps) => {
-  const { products, orderInfo } = useContext(CartContext);
-
-  const [openCart, setOpenCart] = useState(false);
+  const { products, orderInfo, setCartOpen } = useContext(CartContext);
 
   const restaurantHasProductsOnCart = products.some(
     (CartProduct) => CartProduct.restaurantId === restaurantId,
@@ -43,11 +40,10 @@ const CartBanner = ({ restaurantId }: ICartBannerProps) => {
 
           {/* BUTTON */}
           <div>
-            <BottomButton text="Ver Sacola" onClick={() => setOpenCart(true)} />
+            <BottomButton text="Ver Sacola" onClick={() => setCartOpen(true)} />
           </div>
         </div>
       </div>
-      <Cart isOpen={openCart} setOpen={setOpenCart} />
     </>
   );
 };

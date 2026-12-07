@@ -34,6 +34,8 @@ interface CartContextValue {
   changeProductQuantity: (productId: string, quantity: number) => void;
   removeProductFromCart: (productId: string) => void;
   clearCart: () => void;
+  isCartOpen: boolean;
+  setCartOpen: (open: boolean) => void;
 }
 
 export const CartContext = createContext<CartContextValue>({
@@ -43,6 +45,8 @@ export const CartContext = createContext<CartContextValue>({
   changeProductQuantity: () => {},
   removeProductFromCart: () => {},
   clearCart: () => {},
+  isCartOpen: false,
+  setCartOpen: () => {},
 });
 
 const readStoredCart = () => {
@@ -59,10 +63,11 @@ const writeStoredCart = (products: CartProduct[]) => {
   } catch {}
 };
 
-/** Holds the cart and keeps it in localStorage, so it survives reloads and the sign-in redirect. */
+/** Holds the cart, kept in localStorage so it survives reloads and the sign-in redirect, and whether the cart sheet is open. */
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [products, setProducts] = useState<CartProduct[]>([]);
   const [isRestored, setIsRestored] = useState(false);
+  const [isCartOpen, setCartOpen] = useState(false);
 
   useEffect(() => {
     setProducts(readStoredCart());
@@ -103,8 +108,14 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   );
 
   const value = useMemo(
-    () => ({ products, orderInfo: getOrderInfo(products), ...actions }),
-    [products, actions],
+    () => ({
+      products,
+      orderInfo: getOrderInfo(products),
+      isCartOpen,
+      setCartOpen,
+      ...actions,
+    }),
+    [products, isCartOpen, actions],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

@@ -22,14 +22,12 @@ import { cn, formatPrice } from "@/app/_lib/utils";
 import { IOrderItem } from "@/app/_types/Order/OrderItem";
 import { ChevronRightIcon } from "lucide-react";
 import { useContext, useState } from "react";
-import Cart from "@/app/_components/cart";
 import Link from "next/link";
 import ReviewDialog from "./review_dialog";
 
 const OrderItem = ({ order, review }: IOrderItem) => {
-  const { addProductsToCart, products } = useContext(CartContext);
+  const { addProductsToCart, products, setCartOpen } = useContext(CartContext);
 
-  const [openCart, setOpenCart] = useState<boolean>(false);
   const [openAlertDialog, setOpenAlertDialog] = useState<boolean>(false);
 
   const statusInfo = () => {
@@ -78,7 +76,7 @@ const OrderItem = ({ order, review }: IOrderItem) => {
       order.products.map(({ product, quantity }) => ({ product, quantity })),
       { emptyCart },
     );
-    setOpenCart(true);
+    setCartOpen(true);
   };
 
   const handleAddToCart = () => {
@@ -169,8 +167,6 @@ const OrderItem = ({ order, review }: IOrderItem) => {
           )}
         </CardContent>
       </Card>
-
-      <Cart isOpen={openCart} setOpen={setOpenCart} />
 
       <AlertDialog open={openAlertDialog} onOpenChange={setOpenAlertDialog}>
         <AlertDialogContent className="flex h-80 w-[90%] flex-col items-center justify-center rounded-2xl">

@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "./_context/cart";
 import AuthProvider from "./_providers/auth";
+import Cart from "./_components/cart";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -28,6 +29,7 @@ export default function RootLayout({
         <AuthProvider>
           <CartProvider>
             <div className="mx-auto w-full max-w-screen-xl">{children}</div>
+            <Cart />
           </CartProvider>
         </AuthProvider>
       </body>

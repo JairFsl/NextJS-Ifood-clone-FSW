@@ -1,7 +1,6 @@
 "use client";
 
 import BottomButton from "@/app/_components/bottom_button";
-import Cart from "@/app/_components/cart";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -33,9 +32,8 @@ interface ProductDetailsProps {
 }
 
 const ProductDetails = ({ product }: ProductDetailsProps) => {
-  const { products, addProductsToCart } = useContext(CartContext);
+  const { products, addProductsToCart, setCartOpen } = useContext(CartContext);
   const [quantity, setQuantity] = useState<number>(1);
-  const [openCart, setOpenCart] = useState<boolean>(false);
   const [openAlertDialog, setOpenAlertDialog] = useState<boolean>(false);
 
   const handleIncrement = () =>
@@ -51,7 +49,7 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
 
   const addToCart = ({ emptyCart }: { emptyCart?: boolean }) => {
     addProductsToCart([{ product, quantity }], { emptyCart });
-    setOpenCart(true);
+    setCartOpen(true);
   };
 
   const handleAddProduct = () => {
@@ -177,8 +175,6 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
           />
         </div>
       </div>
-
-      <Cart isOpen={openCart} setOpen={setOpenCart} />
 
       <AlertDialog open={openAlertDialog} onOpenChange={setOpenAlertDialog}>
         <AlertDialogContent className="flex h-80 w-[90%] flex-col items-center justify-center rounded-2xl">

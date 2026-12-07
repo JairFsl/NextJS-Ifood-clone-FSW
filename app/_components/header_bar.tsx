@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { MenuIcon, ShoppingBagIcon } from "lucide-react";
 import { CartContext } from "@/app/_context/cart";
-import Cart from "./cart";
 import MenuPage from "./menu/page";
 import { Button } from "./ui/button";
 import { Sheet, SheetContent } from "./ui/sheet";
@@ -15,9 +14,8 @@ interface HeaderBarProps {
 }
 
 const HeaderBar = ({ menuCategories }: HeaderBarProps) => {
-  const { orderInfo } = useContext(CartContext);
+  const { orderInfo, setCartOpen } = useContext(CartContext);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isCartOpen, setIsCartOpen] = useState(false);
 
   return (
     <>
@@ -38,7 +36,7 @@ const HeaderBar = ({ menuCategories }: HeaderBarProps) => {
             variant="outline"
             aria-label="Abrir sacola"
             className="relative border-none bg-transparent"
-            onClick={() => setIsCartOpen(true)}
+            onClick={() => setCartOpen(true)}
           >
             <ShoppingBagIcon />
             {orderInfo.quantity > 0 && (
@@ -68,8 +66,6 @@ const HeaderBar = ({ menuCategories }: HeaderBarProps) => {
           <MenuPage categories={menuCategories} />
         </SheetContent>
       </Sheet>
-
-      <Cart isOpen={isCartOpen} setOpen={setIsCartOpen} />
     </>
   );
 };

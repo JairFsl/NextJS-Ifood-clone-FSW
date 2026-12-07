@@ -1,4 +1,6 @@
-import { useContext, Dispatch, SetStateAction, useState } from "react";
+"use client";
+
+import { useContext, useState } from "react";
 import { CartContext } from "../_context/cart";
 import CartItem from "./cart_item";
 import BottomButton from "./bottom_button";
@@ -13,13 +15,10 @@ import { signIn, useSession } from "next-auth/react";
 const ORDER_ERROR_MESSAGE =
   "Não foi possível finalizar o pedido. Tente novamente.";
 
-interface CartProps {
-  isOpen: boolean;
-  setOpen: Dispatch<SetStateAction<boolean>>;
-}
-
-const Cart = ({ isOpen, setOpen }: CartProps) => {
-  const { products, orderInfo, clearCart } = useContext(CartContext);
+/** The app's single cart sheet; any component opens it with `setCartOpen(true)` from the cart context. */
+const Cart = () => {
+  const { products, orderInfo, clearCart, isCartOpen, setCartOpen } =
+    useContext(CartContext);
 
   const { data } = useSession();
 
@@ -58,7 +57,7 @@ const Cart = ({ isOpen, setOpen }: CartProps) => {
   };
 
   return (
-    <Sheet open={isOpen} onOpenChange={setOpen}>
+    <Sheet open={isCartOpen} onOpenChange={setCartOpen}>
       <SheetContent className="sm:max-w-md">
         <h1 className="text-2xl font-semibold">Sacola</h1>
         <div className="mt-4 flex h-full flex-col justify-between -space-y-7">
@@ -154,7 +153,7 @@ const Cart = ({ isOpen, setOpen }: CartProps) => {
                   className="text-md w-full bg-gray-300 font-semibold text-black hover:text-white"
                   text="Confirmar"
                   onClick={() => {
-                    setOpen(false);
+                    setCartOpen(false);
                     setOpenDialog(false);
                   }}
                 />

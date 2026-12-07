@@ -4,11 +4,13 @@ import { Adapter } from "next-auth/adapters";
 import GitHubProvider from "next-auth/providers/github";
 import GoogleProvider from "next-auth/providers/google";
 import type { Provider } from "next-auth/providers/index";
+import { createEmailProvider } from "./email_sign_in";
 import { db } from "./prisma";
 
 const { GITHUB_ID, GITHUB_SECRET } = process.env;
+const emailProvider = createEmailProvider();
 
-/** Google is required; GitHub joins only when its credentials are set. */
+/** Google is required; GitHub and the e-mail link join only when they are configured. */
 const providers: Provider[] = [
   GoogleProvider({
     clientId: process.env.GOOGLE_CLIENT_ID as string,
@@ -17,6 +19,7 @@ const providers: Provider[] = [
   ...(GITHUB_ID && GITHUB_SECRET
     ? [GitHubProvider({ clientId: GITHUB_ID, clientSecret: GITHUB_SECRET })]
     : []),
+  ...(emailProvider ? [emailProvider] : []),
 ];
 
 export const authOptions: AuthOptions = {

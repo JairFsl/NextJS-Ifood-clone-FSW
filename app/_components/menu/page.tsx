@@ -15,6 +15,7 @@ interface MenuPageProps {
 const MenuPage = ({ categories }: MenuPageProps) => {
   const { data } = useSession();
   const user = data?.user;
+  const displayName = user?.name ?? user?.email;
 
   return (
     <>
@@ -25,11 +26,11 @@ const MenuPage = ({ categories }: MenuPageProps) => {
             <div className="flex items-center gap-3 p-1">
               <Avatar>
                 <AvatarImage src={user.image ?? undefined} />
-                <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+                <AvatarFallback>{getInitials(displayName)}</AvatarFallback>
               </Avatar>
 
               <div>
-                <h3 className="font-semibold">{user.name}</h3>
+                <h3 className="font-semibold">{displayName}</h3>
                 <span className="block text-xs text-muted-foreground">
                   {user.email}
                 </span>

@@ -5,6 +5,7 @@ import HorizontalList from "@/app/_components/horizontal_list";
 import { Badge } from "@/app/_components/ui/badge";
 import { Card } from "@/app/_components/ui/card";
 import { db } from "@/app/_lib/prisma";
+import { formatPrice } from "@/app/_lib/utils";
 import { RestaurantItemProps } from "@/app/_types/Restaurant/RestaurantItemProps.d";
 
 const PRODUCTS_PER_LIST = 10;
@@ -66,7 +67,7 @@ const RestaurantDetails = async ({ restaurant }: RestaurantDetailsProps) => {
           </div>
           <div className="text-center font-bold">
             {Number(restaurant.deliveryFee) > 0 ? (
-              <p>R${Number(restaurant.deliveryFee)},00</p>
+              <p>{formatPrice(Number(restaurant.deliveryFee))}</p>
             ) : (
               "Grátis"
             )}

@@ -146,7 +146,7 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
             </div>
             <div className="text-center font-bold">
               {Number(product.restaurant.deliveryFee) > 0 ? (
-                <p>R${Number(product.restaurant.deliveryFee)},00</p>
+                <p>{formatPrice(Number(product.restaurant.deliveryFee))}</p>
               ) : (
                 "Grátis"
               )}

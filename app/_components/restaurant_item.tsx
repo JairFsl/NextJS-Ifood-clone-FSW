@@ -2,7 +2,7 @@ import { AlarmClockIcon, BikeIcon, StarIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Restaurant } from "@prisma/client";
-import { cn } from "@/app/_lib/utils";
+import { cn, formatPrice } from "@/app/_lib/utils";
 import LikeButton from "./like_button";
 
 interface ItemProps {
@@ -43,7 +43,7 @@ const RestaurantItem = ({ restaurant, className }: ItemProps) => {
               <BikeIcon size={16} className="text-primary" />
               <span className="text-sm text-muted-foreground">
                 {Number(restaurant.deliveryFee) > 0
-                  ? `R$${restaurant.deliveryFee},00`
+                  ? formatPrice(Number(restaurant.deliveryFee))
                   : `Entrega Grátis`}
               </span>
             </div>

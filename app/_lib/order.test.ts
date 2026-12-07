@@ -41,8 +41,18 @@ describe("B1: parseOrderItems", () => {
         quantity: 1,
       })),
     ],
+    ["a null item", [null]],
   ])("rejects %s", (_, input) => {
     expect(parseOrderItems(input)).toBeNull();
+  });
+
+  it("E3: accepts exactly the item limit", () => {
+    const items = Array.from({ length: MAX_ORDER_ITEMS }, (_, i) => ({
+      productId: `p${i}`,
+      quantity: 1,
+    }));
+
+    expect(parseOrderItems(items)).toHaveLength(MAX_ORDER_ITEMS);
   });
 
   it.each([0, -1, 1.5, MAX_ITEM_QUANTITY + 1, "1", null])(

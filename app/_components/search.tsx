@@ -20,9 +20,10 @@ const Search = ({ placeholder = "Buscar Restaurantes" }: SearchProps) => {
 
   const handleSearchSubmit: React.FormEventHandler<HTMLFormElement> = (e) => {
     e.preventDefault();
-    if (!search) return;
+    const term = search.trim();
+    if (!term) return;
 
-    return router.push(`/restaurants?search=${search}`);
+    router.push(`/restaurants?search=${encodeURIComponent(term)}`);
   };
 
   return (

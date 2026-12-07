@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import ProductItem from "./product_item";
 import RestaurantItem from "./restaurant_item";
 import { RestaurantItemProps } from "../_types/Restaurant/RestaurantItemProps.d";
@@ -12,14 +11,9 @@ interface ListProps {
   data?: ProductsItemProps[] | RestaurantItemProps[];
 }
 
-const renderProduct = (product: ProductsItemProps) => {
-  return (
-    <ProductItem
-      product={JSON.parse(JSON.stringify(product))}
-      key={product.id}
-    />
-  );
-};
+const renderProduct = (product: ProductsItemProps) => (
+  <ProductItem key={product.id} product={product} />
+);
 
 const renderRestaurant = ({
   restaurant,

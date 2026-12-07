@@ -1,6 +1,7 @@
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { db } from "../_lib/prisma";
+import { serialize } from "../_lib/serialize";
 import { authOptions } from "../_lib/auth";
 import ListPage from "../_components/vertical_list";
 import { OrderItemProps } from "../_types/Order/OrderItem";
@@ -44,7 +45,7 @@ const OrdersPage = async () => {
   const renderItem = (order: OrderItemProps) => (
     <OrderItem
       key={order.id}
-      order={JSON.parse(JSON.stringify(order))}
+      order={order}
       review={reviewsByRestaurant.get(order.restaurantId) ?? null}
     />
   );
@@ -52,7 +53,7 @@ const OrdersPage = async () => {
   return (
     <ListPage
       title="Meus Pedidos"
-      data={orders}
+      data={serialize(orders)}
       renderItem={renderItem}
       className="flex flex-col"
     />

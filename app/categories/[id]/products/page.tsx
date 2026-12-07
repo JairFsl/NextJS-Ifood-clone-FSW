@@ -14,7 +14,7 @@ const renderItem = (product: ProductsItemProps) => {
   return (
     <ProductItem
       key={product.id}
-      product={JSON.parse(JSON.stringify(product))}
+      product={product}
       className="min-w-full max-w-full"
     />
   );
@@ -40,7 +40,7 @@ const CategoriesPage = async ({ params: { id } }: CategoriesPageProps) => {
   return (
     <ListPage
       title={category.name}
-      data={JSON.parse(JSON.stringify(category.Product))}
+      data={category.Product}
       renderItem={renderItem}
     />
   );

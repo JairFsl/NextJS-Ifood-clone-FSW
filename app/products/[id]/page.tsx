@@ -1,8 +1,12 @@
-import { db } from "../../_lib/prisma";
 import { notFound } from "next/navigation";
-import ProductImage from "./_components/product_image";
-import ProductDetails from "./_components/product_details";
 import HorizontalList from "@/app/_components/horizontal_list";
+import { db } from "@/app/_lib/prisma";
+import { serialize } from "@/app/_lib/serialize";
+import ProductDetails from "./_components/product_details";
+import ProductImage from "./_components/product_image";
+
+const DRINKS_CATEGORY = "Sucos";
+const SUGGESTIONS_LIMIT = 10;
 
 interface ProductPageProps {
   params: {
@@ -12,68 +16,37 @@ interface ProductPageProps {
 
 const ProductPage = async ({ params: { id } }: ProductPageProps) => {
   const product = await db.product.findUnique({
-    where: {
-      id,
-    },
-    include: {
-      restaurant: true,
-      category: true,
-    },
+    where: { id },
+    include: { restaurant: true, category: true },
   });
 
   if (!product) return notFound();
 
-  let otherProducts;
-  // CHECK IF THE PRODUCT IS A DRINK
-  if (product.category.name === "Sucos") {
-    // TAKE OTHER PRODUCTS
-    otherProducts = await db.product.findMany({
-      take: 10,
-      where: {
-        restaurantId: product.restaurantId,
-        NOT: {
-          id,
-        },
-      },
-      include: {
-        restaurant: true,
-      },
-    });
-  } else {
-    // TAKE ALL DRINKS BUT THE CURRENT PRODUCT
-    otherProducts = await db.product.findMany({
-      take: 10,
-      where: {
-        category: {
-          name: "Sucos",
-        },
-        restaurantId: product.restaurant.id,
-      },
-      include: {
-        restaurant: true,
-      },
-    });
-  }
+  const isDrink = product.category.name === DRINKS_CATEGORY;
+  const suggestions = await db.product.findMany({
+    take: SUGGESTIONS_LIMIT,
+    where: {
+      restaurantId: product.restaurantId,
+      id: { not: id },
+      category: isDrink ? undefined : { name: DRINKS_CATEGORY },
+    },
+    include: { restaurant: true },
+  });
 
-  if (!otherProducts) return notFound();
+  const serializedProduct = serialize(product);
 
   return (
     <div className="pb-20">
-      {/* IMAGE */}
-      <ProductImage product={JSON.parse(JSON.stringify(product))} />
+      <ProductImage product={serializedProduct} />
 
-      {/* INFO */}
-      <ProductDetails product={JSON.parse(JSON.stringify(product))} />
+      <ProductDetails product={serializedProduct} />
 
-      {/* MORE */}
-      {otherProducts.length > 0 && (
+      {suggestions.length > 0 && (
         <div className="py-6">
           <h2 className="px-5 pb-3 text-lg font-semibold">
-            {product.category.name === "Sucos"
-              ? `Mais de ${product.restaurant.name}`
-              : "Sucos"}
+            {isDrink ? `Mais de ${product.restaurant.name}` : DRINKS_CATEGORY}
           </h2>
-          <HorizontalList product data={otherProducts} />
+          <HorizontalList product data={suggestions} />
         </div>
       )}
     </div>

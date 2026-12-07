@@ -1,21 +1,21 @@
+import { ReactNode } from "react";
+import { cn } from "@/app/_lib/utils";
 import Header from "./header";
-import { cn } from "../_lib/utils";
 
-interface ListPageProps {
-  // props
-  title?: string;
-  data?: any[];
-  renderItem?: (item: any) => JSX.Element;
-
+interface ListPageProps<T> {
+  title: string;
+  data: T[];
+  renderItem: (item: T) => ReactNode;
   className?: string;
 }
 
-const ListPage = ({
-  title = "Restaurantes Favoritos",
-  data = [],
+/** Page with the header, a title and a grid of items. */
+const ListPage = <T,>({
+  title,
+  data,
   renderItem,
   className,
-}: ListPageProps) => {
+}: ListPageProps<T>) => {
   return (
     <>
       <Header />
@@ -27,10 +27,7 @@ const ListPage = ({
             className,
           )}
         >
-          {data.map(
-            (item) =>
-              renderItem && renderItem(JSON.parse(JSON.stringify(item))),
-          )}
+          {data.map(renderItem)}
         </div>
       </div>
     </>

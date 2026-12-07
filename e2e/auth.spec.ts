@@ -1,4 +1,7 @@
-import { APIRequestContext, expect, test } from "@playwright/test";
+import { createHash, randomBytes } from "node:crypto";
+import { APIRequestContext, expect, Page, test } from "@playwright/test";
+import { db } from "./support/db";
+import { TEST_USER } from "./support/test_user";
 
 /** Starts an OAuth sign-in like the sign-in page does and returns where NextAuth redirects, without following it. */
 async function signInRedirect(request: APIRequestContext, providerId: string) {
@@ -36,4 +39,96 @@ test("G2: login com GitHub leva ao GitHub com o callback do app", async ({
     `${baseURL}/api/auth/callback/github`,
   );
   expect(authorize.searchParams.get("scope")).toContain("user:email");
+});
+
+test.describe("G8: login por link no e-mail", () => {
+  const NEW_EMAIL = "novo.cliente@example.test";
+  const MINUTE_MS = 60 * 1000;
+
+  /** Saves a sign-in token the way NextAuth does and returns the raw token that goes in the link. */
+  async function createSignInToken(
+    email: string,
+    expiresInMs = 10 * MINUTE_MS,
+  ) {
+    const token = randomBytes(32).toString("hex");
+    await db.verificationToken.create({
+      data: {
+        identifier: email,
+        token: createHash("sha256")
+          .update(`${token}${process.env.NEXTAUTH_SECRET}`)
+          .digest("hex"),
+        expires: new Date(Date.now() + expiresInMs),
+      },
+    });
+    return token;
+  }
+
+  const signInLink = (email: string, token: string) =>
+    `/api/auth/callback/email?${new URLSearchParams({ callbackUrl: "/", token, email })}`;
+
+  const sessionUser = async (page: Page) =>
+    (await (await page.request.get("/api/auth/session")).json())?.user;
+
+  test.beforeEach(async () => {
+    await db.verificationToken.deleteMany({
+      where: { identifier: { in: [NEW_EMAIL, TEST_USER.email] } },
+    });
+    await db.user.deleteMany({ where: { email: NEW_EMAIL } });
+  });
+
+  test("pedir o link grava um token e mostra o aviso de e-mail", async ({
+    page,
+  }) => {
+    await page.goto("/api/auth/signin");
+    await page.getByLabel("Email").fill("  Novo.Cliente@Example.TEST ");
+    await page.getByRole("button", { name: "Sign in with Email" }).click();
+
+    await expect(page).toHaveURL(/\/api\/auth\/verify-request/);
+    expect(
+      await db.verificationToken.count({ where: { identifier: NEW_EMAIL } }),
+    ).toBe(1);
+  });
+
+  test("o link entra com uma conta nova e só funciona uma vez", async ({
+    page,
+  }) => {
+    const token = await createSignInToken(NEW_EMAIL);
+
+    await page.goto(signInLink(NEW_EMAIL, token));
+
+    await expect(page).toHaveURL("/");
+    expect(await sessionUser(page)).toMatchObject({
+      email: NEW_EMAIL,
+      role: "USER",
+    });
+    const user = await db.user.findUniqueOrThrow({
+      where: { email: NEW_EMAIL },
+    });
+    expect(user.emailVerified).not.toBeNull();
+
+    await page.context().clearCookies();
+    await page.goto(signInLink(NEW_EMAIL, token));
+    await expect(page).toHaveURL(/\/api\/auth\/error\?error=Verification/);
+    expect(await sessionUser(page)).toBeUndefined();
+  });
+
+  test("link vencido é recusado", async ({ page }) => {
+    const token = await createSignInToken(NEW_EMAIL, -MINUTE_MS);
+
+    await page.goto(signInLink(NEW_EMAIL, token));
+
+    await expect(page).toHaveURL(/\/api\/auth\/error\?error=Verification/);
+    expect(await db.user.count({ where: { email: NEW_EMAIL } })).toBe(0);
+  });
+
+  test("o e-mail de uma conta existente entra nessa mesma conta", async ({
+    page,
+  }) => {
+    const token = await createSignInToken(TEST_USER.email);
+
+    await page.goto(signInLink(TEST_USER.email, token));
+
+    await expect(page).toHaveURL("/");
+    expect(await sessionUser(page)).toMatchObject({ id: TEST_USER.id });
+  });
 });

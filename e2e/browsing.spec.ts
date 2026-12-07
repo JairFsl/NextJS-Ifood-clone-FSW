@@ -130,3 +130,58 @@ test.describe("A5: página do restaurante", () => {
     });
   }
 });
+
+test.describe("visitante: formatos e buscas", () => {
+  test("C3: taxa de entrega quebrada aparece em reais", async ({ page }) => {
+    const restaurant = await db.restaurant.findFirstOrThrow({
+      where: { name: "The Burguer King" },
+      include: { Product: { take: 1 } },
+    });
+    await db.restaurant.update({
+      where: { id: restaurant.id },
+      data: { deliveryFee: 4.5 },
+    });
+
+    try {
+      const fee = /R\$\s4,50/;
+      await page.goto("/restaurants?search=The%20Burguer%20King");
+      await expect(page.getByText(fee)).toBeVisible();
+
+      await page.goto(`/restaurants/${restaurant.id}`);
+      await expect(page.getByText(fee)).toBeVisible();
+
+      await page.goto(`/products/${restaurant.Product[0].id}`);
+      await expect(page.getByText(fee)).toBeVisible();
+      await expect(page.getByText("R$4.5,00")).toHaveCount(0);
+    } finally {
+      await db.restaurant.update({
+        where: { id: restaurant.id },
+        data: { deliveryFee: restaurant.deliveryFee },
+      });
+    }
+  });
+
+  test("C4: card de produto mantém a largura de 180px", async ({ page }) => {
+    await page.goto("/");
+
+    const card = page.locator(
+      'a[href^="/products/"]:not([href$="/recommended"])',
+    );
+    await expect(card.first()).toBeVisible();
+    expect((await card.first().boundingBox())?.width).toBe(180);
+  });
+
+  test("C7: busca com caracteres especiais chega inteira", async ({ page }) => {
+    const term = "Pizza & 100% #1";
+
+    await page.goto("/");
+    await page.getByPlaceholder("Buscar Restaurantes").fill(`  ${term}  `);
+    await page.keyboard.press("Enter");
+
+    await expect(page).toHaveURL(/\/restaurants\?search=/);
+    expect(new URL(page.url()).searchParams.get("search")).toBe(term);
+    await expect(
+      page.getByRole("heading", { name: "Restaurantes Encontrados" }),
+    ).toBeVisible();
+  });
+});

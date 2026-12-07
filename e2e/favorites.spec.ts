@@ -9,6 +9,9 @@ import { signedInState, TEST_USER } from "./support/test_user";
 
 const SEARCH_PIZZA_HUT = "/restaurants?search=Pizza%20Hut";
 
+const findPizzaHut = () =>
+  db.restaurant.findFirstOrThrow({ where: { name: "Pizza Hut" } });
+
 const countFavorites = () =>
   db.favoriteRestaurants.count({ where: { userId: TEST_USER.id } });
 
@@ -29,6 +32,16 @@ test.describe("visitante", () => {
     page,
   }) => {
     await page.goto(SEARCH_PIZZA_HUT);
+    await likeButton(page).click();
+
+    await expect(page).toHaveURL(/\/api\/auth\/signin/);
+  });
+
+  test("C2: coração da página do restaurante abre o login", async ({
+    page,
+  }) => {
+    const restaurant = await findPizzaHut();
+    await page.goto(`/restaurants/${restaurant.id}`);
     await likeButton(page).click();
 
     await expect(page).toHaveURL(/\/api\/auth\/signin/);
@@ -92,6 +105,57 @@ test.describe("logado", () => {
 
     await expect(card).toHaveCount(0);
     await expect.poll(countFavorites).toBe(0);
+  });
+
+  test("C2: coração mostra se o restaurante é favorito", async ({ page }) => {
+    const restaurant = await findPizzaHut();
+    await db.favoriteRestaurants.create({
+      data: { userId: TEST_USER.id, restaurantId: restaurant.id },
+    });
+
+    await page.goto(SEARCH_PIZZA_HUT);
+    await expect(likeButton(page)).toHaveAttribute("aria-pressed", "true");
+
+    await likeButton(page).click();
+    await expect(likeButton(page)).toHaveAttribute("aria-pressed", "false");
+    await expect.poll(countFavorites).toBe(0);
+
+    await page.reload();
+    await expect(likeButton(page)).toHaveAttribute("aria-pressed", "false");
+  });
+
+  test("C2: coração muda na hora, antes da resposta do servidor", async ({
+    page,
+  }) => {
+    await page.goto(SEARCH_PIZZA_HUT);
+    let releaseAction = () => {};
+    const actionHeld = new Promise<void>((resolve) => {
+      releaseAction = resolve;
+    });
+    await page.route("**/*", async (route) => {
+      if (route.request().headers()["next-action"]) await actionHeld;
+      await route.continue();
+    });
+
+    await likeButton(page).click();
+    await expect(likeButton(page)).toHaveAttribute("aria-pressed", "true");
+    expect(await countFavorites()).toBe(0);
+
+    releaseAction();
+    await expect.poll(countFavorites).toBe(1);
+    await expect(likeButton(page)).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("C2: favoritar pela página do restaurante", async ({ page }) => {
+    const restaurant = await findPizzaHut();
+    await page.goto(`/restaurants/${restaurant.id}`);
+
+    await likeButton(page).click();
+
+    await expect(likeButton(page)).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(countFavorites).toBe(1);
+    await page.reload();
+    await expect(likeButton(page)).toHaveAttribute("aria-pressed", "true");
   });
 
   test("B2: userId enviado pelo cliente é ignorado", async ({ page }) => {

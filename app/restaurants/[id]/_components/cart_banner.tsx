@@ -14,7 +14,6 @@ const CartBanner = ({ restaurantId }: ICartBannerProps) => {
   const { products, orderInfo } = useContext(CartContext);
 
   const [openCart, setOpenCart] = useState(false);
-  const [openDialog, setOpenDialog] = useState(false);
 
   const restaurantHasProductsOnCart = products.some(
     (CartProduct) => CartProduct.restaurantId === restaurantId,

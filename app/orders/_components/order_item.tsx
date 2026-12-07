@@ -10,7 +10,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/app/_components/ui/alert-dialog";
-import { Dialog, DialogContent } from "@/app/_components/ui/dialog";
 import {
   Avatar,
   AvatarFallback,
@@ -21,9 +20,8 @@ import { Card, CardContent } from "@/app/_components/ui/card";
 import { CartContext } from "@/app/_context/cart";
 import { cn, formatPrice } from "@/app/_lib/utils";
 import { IOrderItem } from "@/app/_types/Order/OrderItem";
-import { CheckCircle2Icon, ChevronRightIcon } from "lucide-react";
+import { ChevronRightIcon } from "lucide-react";
 import { useContext, useState } from "react";
-import BottomButton from "@/app/_components/bottom_button";
 import Cart from "@/app/_components/cart";
 import Link from "next/link";
 import ReviewDialog from "./review_dialog";
@@ -32,7 +30,6 @@ const OrderItem = ({ order, review }: IOrderItem) => {
   const { addProductsToCart, products } = useContext(CartContext);
 
   const [openCart, setOpenCart] = useState<boolean>(false);
-  const [openDialog, setOpenDialog] = useState<boolean>(false);
   const [openAlertDialog, setOpenAlertDialog] = useState<boolean>(false);
 
   const statusInfo = () => {
@@ -194,28 +191,6 @@ const OrderItem = ({ order, review }: IOrderItem) => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-
-      <Dialog open={openDialog}>
-        <DialogContent className="flex h-80 w-3/4 flex-col items-center justify-center rounded-2xl">
-          <div className="flex flex-col items-center gap-3">
-            <CheckCircle2Icon
-              size={72}
-              className="rounded-full bg-primary text-white"
-            />
-
-            <h2 className="mt-3 text-center text-xl font-bold">
-              Pedido realizado com sucesso!
-            </h2>
-            <div className="w-full rounded-md">
-              <BottomButton
-                className="text-md w-full bg-gray-300 font-semibold text-black hover:text-white"
-                text="Confirmar"
-                onClick={() => setOpenDialog(false)}
-              />
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
     </>
   );
 };

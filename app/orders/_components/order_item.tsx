@@ -26,8 +26,9 @@ import { useContext, useState } from "react";
 import BottomButton from "@/app/_components/bottom_button";
 import Cart from "@/app/_components/cart";
 import Link from "next/link";
+import ReviewDialog from "./review_dialog";
 
-const OrderItem = ({ order }: IOrderItem) => {
+const OrderItem = ({ order, review }: IOrderItem) => {
   const { addProductsToCart, products } = useContext(CartContext);
 
   const [openCart, setOpenCart] = useState<boolean>(false);
@@ -159,6 +160,16 @@ const OrderItem = ({ order }: IOrderItem) => {
               </span>
             </Button>
           </div>
+
+          {order.status === "FINISHED" && (
+            <div className="mt-2 flex justify-end border-t pt-2">
+              <ReviewDialog
+                restaurantId={order.restaurantId}
+                restaurantName={order.restaurant.name}
+                review={review}
+              />
+            </div>
+          )}
         </CardContent>
       </Card>
 

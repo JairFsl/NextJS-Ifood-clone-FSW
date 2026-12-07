@@ -1,12 +1,4 @@
-import {
-  Order,
-  OrderProduct,
-  OrderStatus,
-  Prisma,
-  Restaurant,
-} from "@prisma/client";
-import { ProductsItemProps } from "../Product/ProductsItemProps";
-import { RestaurantItemProps } from "../Restaurant/RestaurantItemProps";
+import { Prisma, RestaurantReview } from "@prisma/client";
 
 export type OrderItemProps = Prisma.OrderGetPayload<{
   include: {
@@ -23,6 +15,9 @@ export type OrderItemProps = Prisma.OrderGetPayload<{
   };
 }>;
 
+export type SavedReview = Pick<RestaurantReview, "rating" | "comment">;
+
 export interface IOrderItem {
   order: OrderItemProps;
+  review: SavedReview | null;
 }

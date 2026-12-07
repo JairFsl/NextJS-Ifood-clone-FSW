@@ -1031,6 +1031,49 @@ const createJuices = async (restaurantId: string, categoryId: string) => {
   }
 };
 
+const REVIEW_COMMENTS = [
+  "Chegou rápido e quentinho!",
+  "Muito saboroso, recomendo.",
+  null,
+  "Bom, mas a entrega atrasou um pouco.",
+  "Porção generosa.",
+];
+
+/** Creates sample customers and reviews; every fourth restaurant is left without reviews to show the "Novo" state. */
+const createReviews = async () => {
+  const reviewers = await Promise.all(
+    [1, 2, 3, 4, 5].map((number) =>
+      prismaClient.user.create({
+        data: {
+          name: `Cliente Exemplo ${number}`,
+          email: `cliente${number}@example.com`,
+        },
+      }),
+    ),
+  );
+
+  const restaurants = await prismaClient.restaurant.findMany({
+    orderBy: { createdAt: "asc" },
+  });
+
+  for (const [index, restaurant] of restaurants.entries()) {
+    if (index % 4 === 3) continue;
+
+    const reviewCount = (index % reviewers.length) + 1;
+    await prismaClient.restaurantReview.createMany({
+      data: reviewers.slice(0, reviewCount).map((reviewer, reviewerIndex) => ({
+        userId: reviewer.id,
+        restaurantId: restaurant.id,
+        rating: 3 + ((index + reviewerIndex) % 3),
+        comment:
+          REVIEW_COMMENTS[(index + reviewerIndex) % REVIEW_COMMENTS.length],
+      })),
+    });
+
+    console.log(`Created ${reviewCount} reviews for ${restaurant.name}`);
+  }
+};
+
 const main = async () => {
   const desertsCategory = await prismaClient.category.create({
     data: {
@@ -1052,6 +1095,7 @@ const main = async () => {
   await createPizzas(desertsCategory.id, juicesCategory.id);
   await createJapanese(desertsCategory.id, juicesCategory.id);
   await createBrazilian(desertsCategory.id, juicesCategory.id);
+  await createReviews();
 };
 
 main()

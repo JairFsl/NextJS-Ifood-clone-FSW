@@ -13,30 +13,43 @@ const OrdersPage = async () => {
   if (!session?.user) {
     return redirect("/");
   }
-  const orders = await db.order.findMany({
-    where: {
-      userId: session.user.id,
-    },
-    orderBy: { createdAt: "desc" },
-    include: {
-      restaurant: true,
-      products: {
-        include: {
-          product: {
-            include: {
-              restaurant: true,
+  const userId = session.user.id;
+  const [orders, reviews] = await Promise.all([
+    db.order.findMany({
+      where: {
+        userId,
+      },
+      orderBy: { createdAt: "desc" },
+      include: {
+        restaurant: true,
+        products: {
+          include: {
+            product: {
+              include: {
+                restaurant: true,
+              },
             },
           },
         },
       },
-    },
-  });
+    }),
+    db.restaurantReview.findMany({
+      where: { userId },
+      select: { restaurantId: true, rating: true, comment: true },
+    }),
+  ]);
 
-  const renderItem = (order: OrderItemProps) => {
-    return (
-      <OrderItem order={JSON.parse(JSON.stringify(order))} key={order.id} />
-    );
-  };
+  const reviewsByRestaurant = new Map(
+    reviews.map(({ restaurantId, ...review }) => [restaurantId, review]),
+  );
+
+  const renderItem = (order: OrderItemProps) => (
+    <OrderItem
+      key={order.id}
+      order={JSON.parse(JSON.stringify(order))}
+      review={reviewsByRestaurant.get(order.restaurantId) ?? null}
+    />
+  );
 
   return (
     <Suspense

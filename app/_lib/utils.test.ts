@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cn, formatPrice } from "@/app/_lib/utils";
+import { cn, formatPrice, getInitials } from "@/app/_lib/utils";
 
 describe("formatPrice", () => {
   it("formats a price in BRL", () => {
@@ -13,6 +13,28 @@ describe("formatPrice", () => {
   it("ignores a zero or negative discount", () => {
     expect(formatPrice(30, 0)).toBe("R$ 30,00");
     expect(formatPrice(30, -5)).toBe("R$ 30,00");
+  });
+});
+
+describe("getInitials", () => {
+  it("C6: uses the first and last names", () => {
+    expect(getInitials("Maria da Silva")).toBe("MS");
+    expect(getInitials("ana souza")).toBe("AS");
+  });
+
+  it("C6: works with a single name", () => {
+    expect(getInitials("Maria")).toBe("M");
+  });
+
+  it("C6: ignores extra spaces", () => {
+    expect(getInitials("  Maria   Silva  ")).toBe("MS");
+  });
+
+  it("C6: gives an empty string without a name", () => {
+    expect(getInitials("")).toBe("");
+    expect(getInitials("   ")).toBe("");
+    expect(getInitials(null)).toBe("");
+    expect(getInitials(undefined)).toBe("");
   });
 });
 

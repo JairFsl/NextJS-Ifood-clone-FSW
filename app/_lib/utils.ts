@@ -20,6 +20,16 @@ export function middleware(request: Request) {
   });
 }
 
+/** First letter of the first and last names, e.g. "Maria da Silva" gives "MS" and "Maria" gives "M". */
+export function getInitials(name?: string | null) {
+  const words = name?.trim().split(/\s+/).filter(Boolean) ?? [];
+  if (words.length === 0) return "";
+
+  const first = words[0].charAt(0);
+  const last = words.length > 1 ? words[words.length - 1].charAt(0) : "";
+  return (first + last).toUpperCase();
+}
+
 export function formatPrice(price: number, discountPercentage?: number) {
   if (!discountPercentage || discountPercentage <= 0)
     return Intl.NumberFormat("pt-BR", {

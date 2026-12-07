@@ -3,6 +3,7 @@ import RestaurantItem from "@/app/_components/restaurant_item";
 import ListPage from "@/app/_components/vertical_list";
 import { db } from "@/app/_lib/prisma";
 import { getRestaurantCards, RestaurantCard } from "@/app/_lib/restaurant";
+import { escapeLikePattern } from "@/app/_lib/utils";
 
 interface RestaurantsPageProps {
   searchParams: { search?: string | string[] };
@@ -31,7 +32,9 @@ const RestaurantsPage = async ({ searchParams }: RestaurantsPageProps) => {
 
   const restaurants = search
     ? await db.restaurant.findMany({
-        where: { name: { contains: search, mode: "insensitive" } },
+        where: {
+          name: { contains: escapeLikePattern(search), mode: "insensitive" },
+        },
       })
     : [];
 

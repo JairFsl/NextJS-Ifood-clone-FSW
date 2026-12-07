@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { cn, formatPrice, getInitials, getOrderInfo } from "@/app/_lib/utils";
+import {
+  cn,
+  escapeLikePattern,
+  formatPrice,
+  getInitials,
+  getOrderInfo,
+} from "@/app/_lib/utils";
 import type { CartProduct } from "@/app/_types/Product/ProductsItemProps.d";
 
 describe("formatPrice", () => {
@@ -40,6 +46,18 @@ describe("getInitials", () => {
     expect(getInitials("   ")).toBe("");
     expect(getInitials(null)).toBe("");
     expect(getInitials(undefined)).toBe("");
+  });
+});
+
+describe("escapeLikePattern", () => {
+  it("H2: escapes the LIKE wildcards and the escape character", () => {
+    expect(escapeLikePattern("100%")).toBe("100\\%");
+    expect(escapeLikePattern("a_b")).toBe("a\\_b");
+    expect(escapeLikePattern("c:\\x")).toBe("c:\\\\x");
+  });
+
+  it("H2: keeps ordinary text as it is", () => {
+    expect(escapeLikePattern("Pizza Hut")).toBe("Pizza Hut");
   });
 });
 

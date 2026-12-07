@@ -16,6 +16,10 @@ export function getInitials(name?: string | null) {
   return (first + last).toUpperCase();
 }
 
+/** Escapes the LIKE wildcards (% and _) so a search term matches literally; Prisma does not escape them. */
+export const escapeLikePattern = (term: string) =>
+  term.replace(/[\\%_]/g, "\\$&");
+
 export function formatPrice(price: number, discountPercentage?: number) {
   if (!discountPercentage || discountPercentage <= 0)
     return Intl.NumberFormat("pt-BR", {

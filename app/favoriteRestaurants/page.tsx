@@ -1,3 +1,4 @@
+import { Metadata } from "next";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import RestaurantItem from "@/app/_components/restaurant_item";
@@ -13,6 +14,8 @@ const renderRestaurant = (card: RestaurantCard) => (
     className="min-w-full max-w-full"
   />
 );
+
+export const metadata: Metadata = { title: "Restaurantes Favoritos" };
 
 const FavoriteRestaurantsPage = async () => {
   const session = await getServerSession(authOptions);

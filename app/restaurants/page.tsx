@@ -1,3 +1,4 @@
+import { Metadata } from "next";
 import RestaurantItem from "@/app/_components/restaurant_item";
 import ListPage from "@/app/_components/vertical_list";
 import { db } from "@/app/_lib/prisma";
@@ -15,9 +16,18 @@ const renderItem = (card: RestaurantCard) => (
   />
 );
 
+const getSearchTerm = ({ search }: RestaurantsPageProps["searchParams"]) =>
+  typeof search === "string" ? search.trim() : "";
+
+export const generateMetadata = ({
+  searchParams,
+}: RestaurantsPageProps): Metadata => {
+  const search = getSearchTerm(searchParams);
+  return { title: search ? `Busca por "${search}"` : "Busca" };
+};
+
 const RestaurantsPage = async ({ searchParams }: RestaurantsPageProps) => {
-  const search =
-    typeof searchParams.search === "string" ? searchParams.search.trim() : "";
+  const search = getSearchTerm(searchParams);
 
   const restaurants = search
     ? await db.restaurant.findMany({

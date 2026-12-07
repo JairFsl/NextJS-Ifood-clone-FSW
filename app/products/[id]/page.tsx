@@ -1,4 +1,6 @@
+import { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import HorizontalList from "@/app/_components/horizontal_list";
 import { db } from "@/app/_lib/prisma";
 import { serialize } from "@/app/_lib/serialize";
@@ -14,11 +16,27 @@ interface ProductPageProps {
   };
 }
 
-const ProductPage = async ({ params: { id } }: ProductPageProps) => {
-  const product = await db.product.findUnique({
+const getProduct = cache((id: string) =>
+  db.product.findUnique({
     where: { id },
     include: { restaurant: true, category: true },
-  });
+  }),
+);
+
+export const generateMetadata = async ({
+  params: { id },
+}: ProductPageProps): Promise<Metadata> => {
+  const product = await getProduct(id);
+  if (!product) return {};
+
+  return {
+    title: `${product.name} - ${product.restaurant.name}`,
+    openGraph: { images: [product.imageUrl] },
+  };
+};
+
+const ProductPage = async ({ params: { id } }: ProductPageProps) => {
+  const product = await getProduct(id);
 
   if (!product) return notFound();
 

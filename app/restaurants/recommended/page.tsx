@@ -1,3 +1,4 @@
+import { Metadata } from "next";
 import RestaurantItem from "@/app/_components/restaurant_item";
 import { db } from "@/app/_lib/prisma";
 import ListPage from "@/app/_components/vertical_list";
@@ -10,6 +11,8 @@ const renderItem = (card: RestaurantCard) => (
     className="min-w-full max-w-full"
   />
 );
+
+export const metadata: Metadata = { title: "Restaurantes Recomendados" };
 
 const RecommendedRestaurants = async () => {
   const restaurants = await db.restaurant.findMany({

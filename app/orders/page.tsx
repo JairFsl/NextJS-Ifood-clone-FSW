@@ -1,3 +1,4 @@
+import { Metadata } from "next";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { db } from "../_lib/prisma";
@@ -6,6 +7,8 @@ import { authOptions } from "../_lib/auth";
 import ListPage from "../_components/vertical_list";
 import { OrderItemProps } from "../_types/Order/OrderItem";
 import OrderItem from "./_components/order_item";
+
+export const metadata: Metadata = { title: "Meus Pedidos" };
 
 const OrdersPage = async () => {
   const session = await getServerSession(authOptions);

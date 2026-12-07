@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, Page, test } from "@playwright/test";
 import { db } from "./support/db";
 
 const restaurantCards = 'a[href^="/restaurants/"]';
@@ -183,5 +183,55 @@ test.describe("visitante: formatos e buscas", () => {
     await expect(
       page.getByRole("heading", { name: "Restaurantes Encontrados" }),
     ).toBeVisible();
+  });
+});
+
+test("D1: página /about de exemplo foi removida", async ({ page }) => {
+  const response = await page.goto("/about");
+
+  expect(response?.status()).toBe(404);
+});
+
+test.describe("D2: sugestões na página do produto", () => {
+  const productLinks = (page: Page) =>
+    page.locator('a[href^="/products/"]:not([href$="/recommended"])');
+
+  test("prato mostra os sucos do mesmo restaurante", async ({ page }) => {
+    const product = await db.product.findFirstOrThrow({
+      where: {
+        restaurant: { name: "Pizza Hut" },
+        category: { name: { not: "Sucos" } },
+      },
+    });
+    const juices = await db.product.findMany({
+      where: {
+        restaurantId: product.restaurantId,
+        category: { name: "Sucos" },
+      },
+    });
+
+    await page.goto(`/products/${product.id}`);
+
+    await expect(page.getByRole("heading", { name: "Sucos" })).toBeVisible();
+    await expect(productLinks(page)).toHaveCount(juices.length);
+  });
+
+  test("suco mostra outros produtos do restaurante, sem ele mesmo", async ({
+    page,
+  }) => {
+    const juice = await db.product.findFirstOrThrow({
+      where: { restaurant: { name: "Pizza Hut" }, category: { name: "Sucos" } },
+      include: { restaurant: true },
+    });
+
+    await page.goto(`/products/${juice.id}`);
+
+    await expect(
+      page.getByRole("heading", { name: `Mais de ${juice.restaurant.name}` }),
+    ).toBeVisible();
+    await expect(productLinks(page)).toHaveCount(10);
+    await expect(page.locator(`a[href="/products/${juice.id}"]`)).toHaveCount(
+      0,
+    );
   });
 });

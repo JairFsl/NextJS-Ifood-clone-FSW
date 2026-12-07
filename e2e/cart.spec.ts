@@ -151,16 +151,7 @@ test.describe("logado", () => {
     );
   });
 
-  test("C11: sair da conta limpa a sacola salva", async ({
-    browser,
-    baseURL,
-  }) => {
-    const context = await browser.newContext({
-      baseURL,
-      storageState: signedInState,
-      viewport: { width: 1280, height: 1000 },
-    });
-    const page = await context.newPage();
+  test("C11: sair da conta limpa a sacola salva", async ({ page, baseURL }) => {
     await page.route("**/api/auth/signout", (route) =>
       route.fulfill({ json: { url: `${baseURL}/` } }),
     );
@@ -176,6 +167,5 @@ test.describe("logado", () => {
 
     await expect(page.getByTestId("cart-count")).toHaveCount(0);
     expect(await readStoredCart(page)).toEqual([]);
-    await context.close();
   });
 });

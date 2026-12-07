@@ -1,14 +1,18 @@
 "use client";
 
+import { ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { getInitials } from "@/app/_lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import Categories from "./_components/categories";
 import LogInButton from "./_components/login_button";
 import LogOutButton from "./_components/logout_button";
 import RoutesButton from "./_components/routes_button";
 
-const MenuPage = () => {
+interface MenuPageProps {
+  categories: ReactNode;
+}
+
+const MenuPage = ({ categories }: MenuPageProps) => {
   const { data } = useSession();
   const user = data?.user;
 
@@ -40,7 +44,7 @@ const MenuPage = () => {
 
         <div className="mt-2 border border-solid"></div>
 
-        <Categories />
+        {categories}
 
         {user && <LogOutButton />}
       </div>

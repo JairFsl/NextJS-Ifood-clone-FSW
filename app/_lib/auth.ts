@@ -1,18 +1,40 @@
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { AuthOptions, Session } from "next-auth";
 import { Adapter } from "next-auth/adapters";
+import CredentialsProvider from "next-auth/providers/credentials";
 import GitHubProvider from "next-auth/providers/github";
 import GoogleProvider from "next-auth/providers/google";
 import type { Provider } from "next-auth/providers/index";
+import { appMailer } from "./account_emails";
+import { canSendSignInLink } from "./auth_tokens";
 import { createEmailProvider } from "./email_sign_in";
-import { createMailer } from "./mailer";
+import { authorizeWithPassword } from "./password_sign_in";
 import { db } from "./prisma";
 
 const { GITHUB_ID, GITHUB_SECRET } = process.env;
-const emailProvider = createEmailProvider(createMailer());
 
-/** Google is required; GitHub and the e-mail link join only when they are configured. */
+/** The app's own origin, the only one sign-in callbacks may send people to. */
+export const APP_ORIGIN = new URL(
+  process.env.NEXTAUTH_URL ?? "http://localhost:3000",
+).origin;
+const emailProvider = createEmailProvider(
+  appMailer,
+  process.env.EMAIL_FROM,
+  canSendSignInLink,
+);
+
+/** Google and password are always on; GitHub and the e-mail link join only when they are configured. */
 const providers: Provider[] = [
+  CredentialsProvider({
+    id: "credentials",
+    name: "E-mail e senha",
+    credentials: {
+      email: { type: "email" },
+      password: { type: "password" },
+      code: { type: "text" },
+    },
+    authorize: authorizeWithPassword,
+  }),
   GoogleProvider({
     clientId: process.env.GOOGLE_CLIENT_ID as string,
     clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
@@ -37,10 +59,18 @@ export const authOptions: AuthOptions = {
       const user = token.sub
         ? await db.user.findUnique({
             where: { id: token.sub },
-            select: { name: true, email: true, image: true, role: true },
+            select: {
+              name: true,
+              email: true,
+              image: true,
+              role: true,
+              passwordChangedAt: true,
+            },
           })
         : null;
-      if (!user) throw new Error("Session revoked");
+      if (!user || isIssuedBefore(token.iat, user.passwordChangedAt)) {
+        throw new Error("Session revoked");
+      }
 
       return {
         ...token,
@@ -62,6 +92,12 @@ export const authOptions: AuthOptions = {
     },
   },
 };
+
+/** A session issued before the last password change no longer counts (same-second tokens still do). */
+const isIssuedBefore = (issuedAt: unknown, changedAt: Date | null) =>
+  typeof issuedAt === "number" &&
+  changedAt !== null &&
+  issuedAt < Math.floor(changedAt.getTime() / 1000);
 
 /** The role comes from the database on every request (jwt callback), so revoking it takes effect immediately. */
 export const isAdmin = (session: Session | null) =>

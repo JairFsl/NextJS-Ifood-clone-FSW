@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getLoginErrorMessage,
+  getLoginNotice,
   getSafeCallbackPath,
   LOGIN_ERROR_MESSAGES,
 } from "@/app/_lib/login";
@@ -23,6 +24,25 @@ describe("getLoginErrorMessage", () => {
       );
     },
   );
+});
+
+describe("password sign-in messages", () => {
+  it.each([
+    ["CredentialsSignin", "E-mail ou senha incorretos."],
+    ["EmailNotVerified", "Confirme seu e-mail"],
+    ["AccountLocked", "15 minutos"],
+    ["TwoFactorInvalid", "Código incorreto"],
+  ])("G1: explains %s", (code, text) => {
+    expect(getLoginErrorMessage(code)).toContain(text);
+  });
+
+  it("G4: shows a notice only for known codes", () => {
+    expect(getLoginNotice("email-verified")).toContain("E-mail confirmado");
+    expect(getLoginNotice("password-reset")).toContain("Senha criada");
+    expect(getLoginNotice("password-changed")).toContain("Senha alterada");
+    expect(getLoginNotice("toString")).toBeNull();
+    expect(getLoginNotice(["email-verified"])).toBeNull();
+  });
 });
 
 describe("getSafeCallbackPath", () => {

@@ -29,6 +29,30 @@ async function recordFailedSignIn(userId: string, failedCount: number) {
   });
 }
 
+const isLocked = (lockedUntil: Date | null) =>
+  lockedUntil !== null && lockedUntil.getTime() > Date.now();
+
+/**
+ * Checks the signed-in user's current password before a settings change, with the same
+ * lock as the login: wrong answers count, and a locked account is refused without checking.
+ */
+export async function checkCurrentPassword(userId: string, password: string) {
+  const user = await db.user.findUniqueOrThrow({
+    where: { id: userId },
+    select: {
+      passwordHash: true,
+      failedSignInCount: true,
+      signInLockedUntil: true,
+    },
+  });
+  if (!user.passwordHash) return "NO_PASSWORD";
+  if (isLocked(user.signInLockedUntil)) return "LOCKED";
+
+  if (await verifyPassword(password, user.passwordHash)) return "OK";
+  await recordFailedSignIn(userId, user.failedSignInCount);
+  return "WRONG_PASSWORD";
+}
+
 /**
  * The Credentials provider's `authorize`: returns the user for a right e-mail and password
  * (and code, with two-factor on), null for wrong ones, or throws one of PASSWORD_SIGN_IN_ERRORS.
@@ -54,10 +78,7 @@ export async function authorizeWithPassword(credentials: unknown) {
     },
   });
 
-  if (
-    user?.signInLockedUntil &&
-    user.signInLockedUntil.getTime() > Date.now()
-  ) {
+  if (user && isLocked(user.signInLockedUntil)) {
     throw new Error(PASSWORD_SIGN_IN_ERRORS.locked);
   }
 

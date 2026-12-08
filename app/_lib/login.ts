@@ -21,6 +21,16 @@ export const LOGIN_ERROR_MESSAGES: Record<string, string> = {
     "Código incorreto ou vencido. Confira o e-mail ou peça um novo código.",
 };
 
+/** Messages for the error codes of the account settings actions. */
+export const ACCOUNT_ERROR_MESSAGES = {
+  UNAUTHENTICATED: "Sua sessão terminou. Entre de novo para continuar.",
+  INVALID_INPUT: "Confira os dados e tente de novo.",
+  WRONG_PASSWORD: "Senha incorreta.",
+  LOCKED:
+    "Muitas tentativas com a senha errada. Espere 15 minutos e tente de novo.",
+  NO_PASSWORD: "Crie uma senha antes de ligar a verificação em duas etapas.",
+} as const;
+
 /** Messages the login page shows after the account pages send people back to it (`?notice=`). */
 export const LOGIN_NOTICES: Record<string, string> = {
   "email-verified": "E-mail confirmado. Agora é só entrar com a sua senha.",

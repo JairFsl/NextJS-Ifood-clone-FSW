@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  CircleUserIcon,
   ClipboardListIcon,
   HeartIcon,
   HomeIcon,
@@ -26,6 +27,7 @@ const ROUTES: Route[] = [
     label: "Restaurantes Favoritos",
     Icon: HeartIcon,
   },
+  { href: "/account", label: "Minha conta", Icon: CircleUserIcon },
 ];
 
 const ADMIN_ROUTE: Route = {

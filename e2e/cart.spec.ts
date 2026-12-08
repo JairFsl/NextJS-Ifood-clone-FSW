@@ -56,7 +56,7 @@ test.describe("visitante", () => {
   }) => {
     const product = await addProductToCart(page, "The Burguer King");
     await page.getByRole("button", { name: "Finalizar Pedido" }).click();
-    await expect(page).toHaveURL(/\/api\/auth\/signin/);
+    await expect(page).toHaveURL(/\/login\?callbackUrl=/);
 
     await context.addCookies(signedInState.cookies);
     await resetTestUserData();

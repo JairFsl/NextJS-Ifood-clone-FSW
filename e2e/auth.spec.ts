@@ -14,15 +14,37 @@ async function signInRedirect(request: APIRequestContext, providerId: string) {
   return new URL(response.headers().location);
 }
 
-test("G2: página de login oferece Google e GitHub", async ({ page }) => {
-  await page.goto("/api/auth/signin");
+test("G2/I1: página de login oferece Google, GitHub e o link por e-mail", async ({
+  page,
+}) => {
+  await page.goto("/login");
 
   await expect(
-    page.getByRole("button", { name: "Sign in with Google" }),
+    page.getByRole("heading", { name: "Entrar no FSW Food" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Sign in with GitHub" }),
+    page.getByRole("button", { name: "Entrar com Google" }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Entrar com GitHub" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("E-mail")).toBeVisible();
+});
+
+test("I1: botão do GitHub leva ao GitHub", async ({ page, baseURL }) => {
+  await page.route("https://github.com/**", (route) =>
+    route.fulfill({ body: "GitHub" }),
+  );
+  await page.goto("/login");
+
+  await page.getByRole("button", { name: "Entrar com GitHub" }).click();
+
+  await expect(page).toHaveURL(
+    /^https:\/\/github\.com\/login\/oauth\/authorize/,
+  );
+  expect(new URL(page.url()).searchParams.get("redirect_uri")).toBe(
+    `${baseURL}/api/auth/callback/github`,
+  );
 });
 
 test("G2: login com GitHub leva ao GitHub com o callback do app", async ({
@@ -79,11 +101,15 @@ test.describe("G8: login por link no e-mail", () => {
   test("pedir o link grava um token e mostra o aviso de e-mail", async ({
     page,
   }) => {
-    await page.goto("/api/auth/signin");
-    await page.getByLabel("Email").fill("  Novo.Cliente@Example.TEST ");
-    await page.getByRole("button", { name: "Sign in with Email" }).click();
+    await page.goto("/login");
+    await page.getByLabel("E-mail").fill("  Novo.Cliente@Example.TEST ");
+    await page.getByRole("button", { name: "Receber link de acesso" }).click();
 
-    await expect(page).toHaveURL(/\/api\/auth\/verify-request/);
+    await expect(page).toHaveURL("/login/check-email");
+    await expect(
+      page.getByRole("heading", { name: "Confira seu e-mail" }),
+    ).toBeVisible();
+    await expect(page.getByText("Novo.Cliente@Example.TEST")).toBeVisible();
     expect(
       await db.verificationToken.count({ where: { identifier: NEW_EMAIL } }),
     ).toBe(1);
@@ -108,7 +134,7 @@ test.describe("G8: login por link no e-mail", () => {
 
     await page.context().clearCookies();
     await page.goto(signInLink(NEW_EMAIL, token));
-    await expect(page).toHaveURL(/\/api\/auth\/error\?error=Verification/);
+    await expect(page).toHaveURL(/\/login\/error\?error=Verification/);
     expect(await sessionUser(page)).toBeUndefined();
   });
 
@@ -117,7 +143,7 @@ test.describe("G8: login por link no e-mail", () => {
 
     await page.goto(signInLink(NEW_EMAIL, token));
 
-    await expect(page).toHaveURL(/\/api\/auth\/error\?error=Verification/);
+    await expect(page).toHaveURL(/\/login\/error\?error=Verification/);
     expect(await db.user.count({ where: { email: NEW_EMAIL } })).toBe(0);
   });
 

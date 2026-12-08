@@ -34,7 +34,7 @@ test.describe("visitante", () => {
     await addProductToCart(page);
     await finishOrder(page);
 
-    await expect(page).toHaveURL(/\/api\/auth\/signin/);
+    await expect(page).toHaveURL(/\/login\?callbackUrl=/);
   });
 
   test("B1: chamada direta à action sem login não cria pedido", async ({

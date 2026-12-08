@@ -34,7 +34,7 @@ test.describe("visitante", () => {
     await page.goto(SEARCH_PIZZA_HUT);
     await likeButton(page).click();
 
-    await expect(page).toHaveURL(/\/api\/auth\/signin/);
+    await expect(page).toHaveURL(/\/login\?callbackUrl=/);
   });
 
   test("C2: coração da página do restaurante abre o login", async ({
@@ -44,7 +44,7 @@ test.describe("visitante", () => {
     await page.goto(`/restaurants/${restaurant.id}`);
     await likeButton(page).click();
 
-    await expect(page).toHaveURL(/\/api\/auth\/signin/);
+    await expect(page).toHaveURL(/\/login\?callbackUrl=/);
   });
 
   test("A4: favoritos sem login voltam para a home", async ({ page }) => {

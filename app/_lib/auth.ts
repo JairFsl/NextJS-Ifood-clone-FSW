@@ -25,6 +25,11 @@ const providers: Provider[] = [
 export const authOptions: AuthOptions = {
   adapter: PrismaAdapter(db) as Adapter,
   providers,
+  pages: {
+    signIn: "/login",
+    verifyRequest: "/login/check-email",
+    error: "/login/error",
+  },
   callbacks: {
     async session({ session, user }) {
       session.user = { ...session.user, id: user.id, role: user.role };

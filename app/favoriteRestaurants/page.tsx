@@ -1,9 +1,7 @@
 import { Metadata } from "next";
-import { getServerSession } from "next-auth";
-import { redirect } from "next/navigation";
 import RestaurantItem from "@/app/_components/restaurant_item";
 import ListPage from "@/app/_components/vertical_list";
-import { authOptions } from "@/app/_lib/auth";
+import { requireSession } from "@/app/_lib/auth";
 import { db } from "@/app/_lib/prisma";
 import { getRestaurantCards, RestaurantCard } from "@/app/_lib/restaurant";
 
@@ -18,8 +16,7 @@ const renderRestaurant = (card: RestaurantCard) => (
 export const metadata: Metadata = { title: "Restaurantes Favoritos" };
 
 const FavoriteRestaurantsPage = async () => {
-  const session = await getServerSession(authOptions);
-  if (!session?.user) redirect("/");
+  const session = await requireSession("/favoriteRestaurants");
 
   const favorites = await db.favoriteRestaurants.findMany({
     where: { userId: session.user.id },

@@ -1,9 +1,8 @@
 import { Metadata } from "next";
-import { getServerSession } from "next-auth";
 import { notFound } from "next/navigation";
 import Header from "@/app/_components/header";
 import { Card, CardContent } from "@/app/_components/ui/card";
-import { authOptions, isAdmin } from "@/app/_lib/auth";
+import { isAdmin, requireSession } from "@/app/_lib/auth";
 import { db } from "@/app/_lib/prisma";
 import { formatPrice } from "@/app/_lib/utils";
 import OrderStatusSelect from "./_components/order_status_select";
@@ -20,9 +19,9 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-/** Admin view of the latest orders of every customer; other users get a not found page. */
+/** Admin view of the latest orders of every customer; other signed-in users get a not found page. */
 const AdminOrdersPage = async () => {
-  const session = await getServerSession(authOptions);
+  const session = await requireSession("/admin/orders");
   if (!isAdmin(session)) notFound();
 
   const orders = await db.order.findMany({

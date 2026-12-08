@@ -1,10 +1,11 @@
 import { PrismaAdapter } from "@auth/prisma-adapter";
-import { AuthOptions, Session } from "next-auth";
+import { AuthOptions, getServerSession, Session } from "next-auth";
 import { Adapter } from "next-auth/adapters";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GitHubProvider from "next-auth/providers/github";
 import GoogleProvider from "next-auth/providers/google";
 import type { Provider } from "next-auth/providers/index";
+import { redirect } from "next/navigation";
 import { appMailer } from "./account_emails";
 import { canSendSignInLink } from "./auth_tokens";
 import { createEmailProvider } from "./email_sign_in";
@@ -102,3 +103,15 @@ const isIssuedBefore = (issuedAt: unknown, changedAt: Date | null) =>
 /** The role comes from the database on every request (jwt callback), so revoking it takes effect immediately. */
 export const isAdmin = (session: Session | null) =>
   session?.user.role === "ADMIN";
+
+/**
+ * The signed-in session, or a redirect to the login page that comes back to `callbackPath`.
+ * The middleware already sends visitors away; this also covers sessions ended after a password change.
+ */
+export async function requireSession(callbackPath: string) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user) {
+    redirect(`/login?${new URLSearchParams({ callbackUrl: callbackPath })}`);
+  }
+  return session;
+}

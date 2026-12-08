@@ -38,11 +38,14 @@ async function openMenu(page: Page) {
   await page.getByRole("button", { name: "Abrir menu" }).click();
 }
 
-test("G6: visitante não vê o painel", async ({ page }) => {
+test("G6/G3: visitante não vê o painel e vai para o login", async ({
+  page,
+}) => {
   await page.goto("/admin/orders");
 
+  await expect(page).toHaveURL(/\/login\?callbackUrl=.*admin%2Forders/);
   await expect(
-    page.getByRole("heading", { name: "Página não encontrada" }),
+    page.getByRole("heading", { name: "Entrar no FSW Food" }),
   ).toBeVisible();
 });
 

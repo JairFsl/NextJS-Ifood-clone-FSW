@@ -47,10 +47,10 @@ test.describe("visitante", () => {
     await expect(page).toHaveURL(/\/login\?callbackUrl=/);
   });
 
-  test("A4: favoritos sem login voltam para a home", async ({ page }) => {
+  test("A4/G3: favoritos sem login levam ao login", async ({ page }) => {
     await page.goto("/favoriteRestaurants");
 
-    await expect(page).toHaveURL("/");
+    await expect(page).toHaveURL(/\/login\?callbackUrl=.*favoriteRestaurants/);
   });
 
   test("B2: chamada direta à action sem login não cria favorito", async ({

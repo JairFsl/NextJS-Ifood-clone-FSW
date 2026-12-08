@@ -4,7 +4,6 @@ import {
   consoleSender,
   createBrevoSender,
   createEmailProvider,
-  createResendSender,
   MAGIC_LINK_MAX_AGE_SECONDS,
   parseMailbox,
 } from "@/app/_lib/email_sign_in";
@@ -30,41 +29,6 @@ describe("buildSignInEmail", () => {
 
     expect(email.html).not.toContain("<script>");
     expect(email.html).toContain("&quot;&gt;&lt;script&gt;");
-  });
-});
-
-describe("createResendSender", () => {
-  it("G8: posts the e-mail to Resend with the API key", async () => {
-    const fetchFn = vi.fn(async () => new Response("{}", { status: 200 }));
-    const send = createResendSender(
-      "re_key",
-      "FSW Food <login@fsw.test>",
-      fetchFn,
-    );
-
-    await send({ identifier: "cliente@example.com", url: LINK });
-
-    expect(fetchFn).toHaveBeenCalledOnce();
-    const [url, init] = fetchFn.mock.calls[0] as unknown as [
-      string,
-      RequestInit,
-    ];
-    expect(url).toBe("https://api.resend.com/emails");
-    expect(init.headers).toMatchObject({ Authorization: "Bearer re_key" });
-    expect(JSON.parse(init.body as string)).toMatchObject({
-      from: "FSW Food <login@fsw.test>",
-      to: "cliente@example.com",
-      subject: "Seu link de acesso ao FSW Food",
-    });
-  });
-
-  it("G8: fails when Resend refuses, so NextAuth shows the error page", async () => {
-    const fetchFn = vi.fn(async () => new Response("{}", { status: 422 }));
-    const send = createResendSender("re_key", "from@fsw.test", fetchFn);
-
-    await expect(
-      send({ identifier: "cliente@example.com", url: LINK }),
-    ).rejects.toThrow("status 422");
   });
 });
 
@@ -112,6 +76,7 @@ describe("createBrevoSender", () => {
       subject: "Seu link de acesso ao FSW Food",
     });
     expect(body.htmlContent).toContain(LINK.replace("&", "&amp;"));
+    expect(body.textContent).toContain(LINK);
   });
 
   it("I2: fails when Brevo refuses, so NextAuth shows the error page", async () => {
@@ -127,26 +92,10 @@ describe("createBrevoSender", () => {
 describe("createEmailProvider", () => {
   it("G8: is off when nothing is configured", () => {
     expect(createEmailProvider({})).toBeNull();
-    expect(createEmailProvider({ RESEND_API_KEY: "re_key" })).toBeNull();
+    expect(createEmailProvider({ BREVO_API_KEY: "xkeysib-key" })).toBeNull();
   });
 
-  it("G8: uses Resend when the key and the sender are set", () => {
-    const provider = createEmailProvider({
-      RESEND_API_KEY: "re_key",
-      EMAIL_FROM: "FSW Food <login@fsw.test>",
-      EMAIL_LINKS_IN_CONSOLE: "true",
-    });
-
-    expect(provider).toMatchObject({
-      id: "email",
-      type: "email",
-      from: "FSW Food <login@fsw.test>",
-      maxAge: MAGIC_LINK_MAX_AGE_SECONDS,
-    });
-    expect(provider?.sendVerificationRequest).not.toBe(consoleSender);
-  });
-
-  it("I2: uses Brevo when only the Brevo key and the sender are set", async () => {
+  it("I2: uses Brevo when the key and the sender are set", async () => {
     const fetchFn = vi
       .spyOn(globalThis, "fetch")
       .mockResolvedValue(new Response("{}", { status: 201 }));

@@ -3,7 +3,6 @@ import type {
   SendVerificationRequestParams,
 } from "next-auth/providers/email";
 
-const RESEND_EMAILS_URL = "https://api.resend.com/emails";
 const BREVO_EMAILS_URL = "https://api.brevo.com/v3/smtp/email";
 
 /** A sign-in link is valid for 15 minutes and works once. */
@@ -33,28 +32,6 @@ export function buildSignInEmail(url: string) {
   };
 }
 
-/** Sends the sign-in e-mail through the Resend HTTP API. */
-export const createResendSender =
-  (
-    apiKey: string,
-    from: string,
-    fetchFn: typeof fetch = fetch,
-  ): SendVerificationRequest =>
-  async ({ identifier, url }) => {
-    const response = await fetchFn(RESEND_EMAILS_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ from, to: identifier, ...buildSignInEmail(url) }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Resend refused the e-mail (status ${response.status})`);
-    }
-  };
-
 /** Splits "Name <email>" into its parts; a bare address has no name. */
 export function parseMailbox(mailbox: string) {
   const match = mailbox.match(/^\s*(.*?)\s*<([^<>]+)>\s*$/);
@@ -71,7 +48,7 @@ export const createBrevoSender =
     fetchFn: typeof fetch = fetch,
   ): SendVerificationRequest =>
   async ({ identifier, url }) => {
-    const { subject, html } = buildSignInEmail(url);
+    const { subject, text, html } = buildSignInEmail(url);
     const response = await fetchFn(BREVO_EMAILS_URL, {
       method: "POST",
       headers: {
@@ -84,6 +61,7 @@ export const createBrevoSender =
         to: [{ email: identifier }],
         subject,
         htmlContent: html,
+        textContent: text,
       }),
     });
 
@@ -101,24 +79,20 @@ export const consoleSender: SendVerificationRequest = async ({
 };
 
 /**
- * The "Email" provider without nodemailer. With EMAIL_FROM set it uses Resend (RESEND_API_KEY)
- * or Brevo (BREVO_API_KEY); otherwise the server console when EMAIL_LINKS_IN_CONSOLE is "true",
- * or no provider at all.
+ * The "Email" provider without nodemailer: Brevo when BREVO_API_KEY and EMAIL_FROM are set,
+ * otherwise the server console when EMAIL_LINKS_IN_CONSOLE is "true", or no provider at all.
  */
 export function createEmailProvider(
   env: Record<string, string | undefined> = process.env,
 ): EmailConfig | null {
-  const { RESEND_API_KEY, BREVO_API_KEY, EMAIL_FROM, EMAIL_LINKS_IN_CONSOLE } =
-    env;
+  const { BREVO_API_KEY, EMAIL_FROM, EMAIL_LINKS_IN_CONSOLE } = env;
 
   const sendVerificationRequest =
-    EMAIL_FROM && RESEND_API_KEY
-      ? createResendSender(RESEND_API_KEY, EMAIL_FROM)
-      : EMAIL_FROM && BREVO_API_KEY
-        ? createBrevoSender(BREVO_API_KEY, EMAIL_FROM)
-        : EMAIL_LINKS_IN_CONSOLE === "true"
-          ? consoleSender
-          : null;
+    EMAIL_FROM && BREVO_API_KEY
+      ? createBrevoSender(BREVO_API_KEY, EMAIL_FROM)
+      : EMAIL_LINKS_IN_CONSOLE === "true"
+        ? consoleSender
+        : null;
   if (!sendVerificationRequest) return null;
 
   return {

@@ -5,10 +5,11 @@ import GitHubProvider from "next-auth/providers/github";
 import GoogleProvider from "next-auth/providers/google";
 import type { Provider } from "next-auth/providers/index";
 import { createEmailProvider } from "./email_sign_in";
+import { createMailer } from "./mailer";
 import { db } from "./prisma";
 
 const { GITHUB_ID, GITHUB_SECRET } = process.env;
-const emailProvider = createEmailProvider();
+const emailProvider = createEmailProvider(createMailer());
 
 /** Google is required; GitHub and the e-mail link join only when they are configured. */
 const providers: Provider[] = [

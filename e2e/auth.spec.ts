@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { APIRequestContext, expect, Page, test } from "@playwright/test";
 import { db } from "./support/db";
+import { createSessionCookie } from "./support/session";
 import { TEST_USER } from "./support/test_user";
 
 /** Starts an OAuth sign-in like the sign-in page does and returns where NextAuth redirects, without following it. */
@@ -131,6 +132,7 @@ test.describe("G8: login por link no e-mail", () => {
       where: { email: NEW_EMAIL },
     });
     expect(user.emailVerified).not.toBeNull();
+    expect(await db.session.count({ where: { userId: user.id } })).toBe(0);
 
     await page.context().clearCookies();
     await page.goto(signInLink(NEW_EMAIL, token));
@@ -156,5 +158,47 @@ test.describe("G8: login por link no e-mail", () => {
 
     await expect(page).toHaveURL("/");
     expect(await sessionUser(page)).toMatchObject({ id: TEST_USER.id });
+  });
+});
+
+test.describe("G0: sessão em JWT", () => {
+  const GONE_EMAIL = "conta.apagada@example.test";
+
+  test.beforeEach(async () => {
+    await db.user.deleteMany({ where: { email: GONE_EMAIL } });
+  });
+
+  test("conta apagada perde a sessão na hora", async ({ page, context }) => {
+    const user = await db.user.create({
+      data: { name: "Conta Apagada", email: GONE_EMAIL },
+    });
+    await context.addCookies([await createSessionCookie(user)]);
+
+    const session = async () =>
+      (await (await page.request.get("/api/auth/session")).json())?.user;
+
+    expect(await session()).toMatchObject({ id: user.id, email: GONE_EMAIL });
+
+    await db.user.delete({ where: { id: user.id } });
+
+    expect(await session()).toBeUndefined();
+  });
+
+  test("nome alterado no banco aparece sem entrar de novo", async ({
+    page,
+    context,
+  }) => {
+    const user = await db.user.create({
+      data: { name: "Nome Antigo", email: GONE_EMAIL },
+    });
+    await context.addCookies([await createSessionCookie(user)]);
+    await db.user.update({
+      where: { id: user.id },
+      data: { name: "Nome Novo" },
+    });
+
+    const session = await (await page.request.get("/api/auth/session")).json();
+
+    expect(session.user).toMatchObject({ name: "Nome Novo", role: "USER" });
   });
 });

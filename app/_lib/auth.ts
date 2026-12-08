@@ -30,14 +30,38 @@ export const authOptions: AuthOptions = {
     verifyRequest: "/login/check-email",
     error: "/login/error",
   },
+  session: { strategy: "jwt" },
   callbacks: {
-    async session({ session, user }) {
-      session.user = { ...session.user, id: user.id, role: user.role };
+    async jwt({ token }) {
+      const user = token.sub
+        ? await db.user.findUnique({
+            where: { id: token.sub },
+            select: { name: true, email: true, image: true, role: true },
+          })
+        : null;
+      if (!user) throw new Error("Session revoked");
+
+      return {
+        ...token,
+        name: user.name,
+        email: user.email,
+        picture: user.image,
+        role: user.role,
+      };
+    },
+    async session({ session, token }) {
+      session.user = {
+        id: token.sub!,
+        name: token.name,
+        email: token.email,
+        image: token.picture,
+        role: token.role!,
+      };
       return session;
     },
   },
 };
 
-/** The role comes from the database on every request, so revoking it takes effect immediately. */
+/** The role comes from the database on every request (jwt callback), so revoking it takes effect immediately. */
 export const isAdmin = (session: Session | null) =>
   session?.user.role === "ADMIN";

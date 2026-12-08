@@ -1,7 +1,11 @@
 import { expect, Page, test } from "@playwright/test";
 import { cartSheet, CART_STORAGE_KEY, readStoredCart } from "./support/cart";
 import { createTestOrder, db, resetTestUserData } from "./support/db";
-import { signedInState, TEST_USER } from "./support/test_user";
+import {
+  readSignedInCookies,
+  signedInState,
+  TEST_USER,
+} from "./support/test_user";
 
 /** Adds a seed product to the cart from its page, which opens the cart sheet. */
 async function addProductToCart(page: Page, restaurantName: string) {
@@ -58,7 +62,7 @@ test.describe("visitante", () => {
     await page.getByRole("button", { name: "Finalizar Pedido" }).click();
     await expect(page).toHaveURL(/\/login\?callbackUrl=/);
 
-    await context.addCookies(signedInState.cookies);
+    await context.addCookies(readSignedInCookies());
     await resetTestUserData();
     await page.goto("/");
     await openHeaderCart(page);

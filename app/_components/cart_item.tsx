@@ -20,8 +20,8 @@ const CartItem = ({ cartProduct }: CartItemProps) => {
 
   return (
     <div className="flex items-center justify-between">
-      <div className="flex h-24 w-full items-center gap-4">
-        <div className="relative aspect-square h-[77px] w-[77px] rounded-md">
+      <div className="flex h-24 min-w-0 flex-1 items-center gap-4">
+        <div className="relative aspect-square h-[77px] w-[77px] shrink-0 rounded-md">
           <Image
             src={cartProduct.imageUrl}
             alt={cartProduct.name}
@@ -32,9 +32,9 @@ const CartItem = ({ cartProduct }: CartItemProps) => {
           />
         </div>
 
-        <div className="flex flex-col py-1">
+        <div className="flex min-w-0 flex-col py-1">
           <h2 className="truncate text-sm">{cartProduct.name}</h2>
-          <div className="flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-x-1">
             <span className="font-semibold">
               {formatPrice(cartProduct.price, cartProduct.discountPercentage)}
             </span>
@@ -78,7 +78,7 @@ const CartItem = ({ cartProduct }: CartItemProps) => {
         variant={"outline"}
         size={"icon"}
         aria-label="Remover da sacola"
-        className="h-8 w-8 border-gray-200 text-foreground"
+        className="h-8 w-8 shrink-0 border-gray-200 text-foreground"
         onClick={() => removeProductFromCart(id)}
       >
         <Trash2Icon size={18} />

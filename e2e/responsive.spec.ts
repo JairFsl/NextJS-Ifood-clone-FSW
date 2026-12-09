@@ -116,6 +116,43 @@ test("D5: no desktop a foto e os detalhes ficam lado a lado", async ({
   }
 });
 
+test("R: nome das categorias cabe no botão em 375px", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+
+  const categories = page.locator('a[href^="/categories/"]');
+  await expect(categories.first()).toBeVisible();
+  const overflowing = await categories.evaluateAll((links) =>
+    links
+      .filter((link) => link.scrollWidth > link.clientWidth)
+      .map((link) => link.textContent),
+  );
+
+  expect(overflowing).toEqual([]);
+});
+
+test("R: itens da sacola cabem na sacola em 375px, com a lixeira inteira", async ({
+  page,
+}) => {
+  const product = await db.product.findFirstOrThrow({
+    where: { name: "Hawaiian Pizza", restaurant: { name: "Pizza Hut" } },
+  });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(`/products/${product.id}`);
+  await page.getByRole("button", { name: "Adicionar ao carrinho" }).click();
+
+  const sheet = page.getByRole("dialog").filter({ hasText: "Sacola" });
+  const remove = sheet.getByRole("button", { name: "Remover da sacola" });
+  await expect(remove).toBeVisible();
+  const sheetBox = await sheet.boundingBox();
+  const removeBox = await remove.boundingBox();
+
+  expect(removeBox!.width).toBe(32);
+  expect(removeBox!.x + removeBox!.width).toBeLessThanOrEqual(
+    sheetBox!.x + sheetBox!.width - 16,
+  );
+});
+
 test.describe("logado", () => {
   test.use({ storageState: signedInState });
 

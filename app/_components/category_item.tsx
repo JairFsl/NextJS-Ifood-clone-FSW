@@ -13,7 +13,7 @@ const CategoryItem = ({ category }: CategoryItemProps) => {
   return (
     <Button
       variant={"outline"}
-      className="h-10 w-full min-w-full justify-start gap-4 border px-7 shadow-md hover:bg-primary hover:text-white"
+      className="h-10 w-full min-w-full justify-start gap-2 border px-3 shadow-md hover:bg-primary hover:text-white sm:gap-4 sm:px-7"
       asChild
     >
       <Link href={`/categories/${category.id}/products`}>
@@ -24,7 +24,9 @@ const CategoryItem = ({ category }: CategoryItemProps) => {
           height={25}
           quality={100}
         />
-        <span className="text-left text-sm font-semibold">{category.name}</span>
+        <span className="truncate text-left text-sm font-semibold">
+          {category.name}
+        </span>
       </Link>
     </Button>
   );

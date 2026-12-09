@@ -26,7 +26,12 @@ test.beforeEach(async () => {
 });
 
 test.describe("G5: Minha conta", () => {
-  test("o menu leva à página Minha conta", async ({ page, context }) => {
+  test("o menu leva à página Minha conta, sem erro de hidratação", async ({
+    page,
+    context,
+  }) => {
+    const errors: Error[] = [];
+    page.on("pageerror", (error) => errors.push(error));
     await signInAs(context, await createPasswordUser(EMAIL));
 
     await page.goto("/");
@@ -38,6 +43,8 @@ test.describe("G5: Minha conta", () => {
       page.getByRole("heading", { name: "Minha conta" }),
     ).toBeVisible();
     await expect(page.getByText(EMAIL)).toBeVisible();
+    await page.reload({ waitUntil: "networkidle" });
+    expect(errors).toEqual([]);
   });
 
   test("conta sem senha cria a primeira senha e entra de novo com ela", async ({

@@ -43,7 +43,7 @@ const TwoFactorForm = ({ isEnabled }: TwoFactorFormProps) => {
       className="flex flex-col gap-3"
       noValidate
     >
-      <p className="flex items-center gap-2 text-sm">
+      <div className="flex items-center gap-2 text-sm">
         Situação:
         {isEnabled ? (
           <Badge className="gap-1 bg-green-600 hover:bg-green-600">
@@ -56,7 +56,7 @@ const TwoFactorForm = ({ isEnabled }: TwoFactorFormProps) => {
             Desativada
           </Badge>
         )}
-      </p>
+      </div>
       <FormField
         label="Confirme sua senha"
         type="password"

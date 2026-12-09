@@ -63,7 +63,7 @@ const RoutesButton = ({ isAdmin }: RoutesButtonProps) => {
               asChild
             >
               <Link href={href}>
-                <Icon />
+                <Icon className="shrink-0" />
                 <span>{label}</span>
               </Link>
             </Button>

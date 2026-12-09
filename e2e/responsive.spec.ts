@@ -119,6 +119,24 @@ test("D5: no desktop a foto e os detalhes ficam lado a lado", async ({
 test.describe("logado", () => {
   test.use({ storageState: signedInState });
 
+  test("R: ícones do menu mantêm o tamanho no celular", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Abrir menu" }).click();
+
+    const menu = page.getByRole("dialog").filter({ hasText: "Minha conta" });
+    await expect(menu.getByRole("link", { name: "Minha conta" })).toBeVisible();
+    const iconWidths = await menu
+      .getByRole("link")
+      .locator("svg")
+      .evaluateAll((icons) =>
+        icons.map((icon) => icon.getBoundingClientRect().width),
+      );
+
+    expect(iconWidths.length).toBeGreaterThan(0);
+    expect(Math.min(...iconWidths)).toBe(24);
+  });
+
   test("D5: menu lateral rola em telas baixas", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 600 });
     await page.goto("/");

@@ -4,7 +4,6 @@ export const alt = "FSW Food: delivery de comida";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/** Preview image shown when the site link is shared. */
 const OpengraphImage = () =>
   new ImageResponse(
     (

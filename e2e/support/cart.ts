@@ -7,7 +7,7 @@ interface StoredCartItem {
   quantity: number;
 }
 
-/** Reads the cart the app saved in the page's localStorage. */
+/** Cart the app saved in the page's localStorage. */
 export async function readStoredCart(page: Page): Promise<StoredCartItem[]> {
   const raw = await page.evaluate(
     (key) => localStorage.getItem(key),

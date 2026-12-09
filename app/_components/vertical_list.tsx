@@ -18,7 +18,7 @@ interface ListPageProps<T> {
   layout?: ListLayout;
 }
 
-/** Page with the header, a title and a grid of items, or a message when there are none. */
+/** Page with a title and a grid of items, or a message when there are none. */
 const ListPage = <T,>({
   title,
   data,

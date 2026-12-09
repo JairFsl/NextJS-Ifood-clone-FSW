@@ -11,11 +11,10 @@ const ratingFormatter = new Intl.NumberFormat("pt-BR", {
   maximumFractionDigits: 1,
 });
 
-/** Shows an average rating as "4,5", or "Novo" for a restaurant without reviews. */
+/** Average rating as "4,5", or "Novo" for a restaurant without reviews. */
 export const formatRating = (rating: number | null) =>
   rating === null ? "Novo" : ratingFormatter.format(rating);
 
-/** Validates a review sent by the client; a blank comment becomes null. */
 export function parseReviewInput(input: unknown): ReviewInput | null {
   if (typeof input !== "object" || input === null) return null;
   const { restaurantId, rating, comment } = input as Record<string, unknown>;

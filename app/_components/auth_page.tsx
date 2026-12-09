@@ -6,7 +6,7 @@ interface AuthPageProps {
   children: React.ReactNode;
 }
 
-/** The narrow page used by the login and account screens: header, title, short text, then the form. */
+/** Narrow page layout of the login and account screens. */
 const AuthPage = ({ title, description, children }: AuthPageProps) => (
   <>
     <Header />

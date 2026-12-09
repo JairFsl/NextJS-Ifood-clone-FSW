@@ -19,7 +19,7 @@ const deriveKey = (password: string, salt: Buffer, options: ScryptOptions) =>
     ),
   );
 
-/** Hashes a password with scrypt; the parameters travel in the result ("scrypt$N$r$p$salt$key") so they can change later. */
+/** scrypt hash that carries its parameters: "scrypt$N$r$p$salt$key". */
 export async function hashPassword(password: string) {
   const salt = randomBytes(16);
   const key = await deriveKey(password, salt, SCRYPT_PARAMS);
@@ -34,7 +34,7 @@ export async function hashPassword(password: string) {
   ].join("$");
 }
 
-/** Compares a password with a stored hash in constant time; a malformed hash never matches. */
+/** Compares a password with a stored hash in constant time. */
 export async function verifyPassword(password: string, storedHash: string) {
   const [algorithm, N, r, p, salt, key] = storedHash.split("$");
   if (algorithm !== "scrypt" || !salt || !key) return false;
@@ -50,6 +50,5 @@ export async function verifyPassword(password: string, storedHash: string) {
 
 let dummyHash: Promise<string> | undefined;
 
-/** A real hash to check against when the account does not exist, so the answer takes the same time. */
 export const getDummyPasswordHash = () =>
   (dummyHash ??= hashPassword(randomBytes(16).toString("hex")));

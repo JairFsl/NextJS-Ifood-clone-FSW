@@ -2,7 +2,6 @@ import { execSync } from "node:child_process";
 import { db } from "./db";
 import { TEST_USER } from "./test_user";
 
-/** Stops the test server from starting with the real e-mail service, which Next would read from .env. */
 function assertNoRealEmailService() {
   if (process.env.BREVO_API_KEY !== "" || process.env.EMAIL_FROM !== "") {
     throw new Error(
@@ -11,7 +10,6 @@ function assertNoRealEmailService() {
   }
 }
 
-/** Recreates the test database with seed data, plus the test user. */
 async function prepareDatabase() {
   assertNoRealEmailService();
   execSync("prisma migrate reset --force --skip-generate", {

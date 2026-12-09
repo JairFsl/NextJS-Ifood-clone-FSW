@@ -5,19 +5,13 @@ import type {
 import { signInLinkEmail } from "./emails";
 import { SendMail } from "./mailer";
 
-/** A sign-in link is valid for 15 minutes and works once. */
 export const MAGIC_LINK_MAX_AGE_SECONDS = 15 * 60;
 
-/** Whether a new link may go to this address now; `token` is the link being sent. */
 export type CanSendSignInLink = (
   identifier: string,
   token: string,
 ) => Promise<boolean>;
 
-/**
- * The "Email" provider without nodemailer: sends the link through `sendMail`,
- * or is off (null) without a mailer. When `canSend` refuses, NextAuth shows the EmailSignin error.
- */
 export function createEmailProvider(
   sendMail: SendMail | null,
   from = process.env.EMAIL_FROM,

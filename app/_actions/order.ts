@@ -16,10 +16,6 @@ export type CreateOrderResult =
   | { ok: false; error: "UNAUTHENTICATED" | "INVALID_ORDER" }
   | { ok: false; error: "UNAVAILABLE_PRODUCTS"; productIds: string[] };
 
-/**
- * Creates an order for the signed-in user; prices and totals come from the database, never from the client.
- * Products that no longer exist (a cart saved before they left the menu) come back in UNAVAILABLE_PRODUCTS.
- */
 export const createOrder = async (
   input: OrderItemInput[],
 ): Promise<CreateOrderResult> => {

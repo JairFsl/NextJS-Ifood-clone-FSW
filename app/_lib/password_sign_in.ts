@@ -7,7 +7,6 @@ import { db } from "./prisma";
 export const MAX_FAILED_SIGN_INS = 5;
 export const SIGN_IN_LOCK_MS = 15 * 60 * 1000;
 
-/** Error codes the login form shows (thrown errors reach the client as `?error=<code>`). */
 export const PASSWORD_SIGN_IN_ERRORS = {
   emailNotVerified: "EmailNotVerified",
   locked: "AccountLocked",
@@ -15,7 +14,7 @@ export const PASSWORD_SIGN_IN_ERRORS = {
   codeInvalid: "TwoFactorInvalid",
 } as const;
 
-/** Counts a wrong password; the last allowed one locks password sign-in for a while. */
+/** Counts a wrong password and locks password sign-in when the limit is reached. */
 async function recordFailedSignIn(userId: string, failedCount: number) {
   const isLocked = failedCount + 1 >= MAX_FAILED_SIGN_INS;
   await db.user.update({
@@ -32,10 +31,7 @@ async function recordFailedSignIn(userId: string, failedCount: number) {
 const isLocked = (lockedUntil: Date | null) =>
   lockedUntil !== null && lockedUntil.getTime() > Date.now();
 
-/**
- * Checks the signed-in user's current password before a settings change, with the same
- * lock as the login: wrong answers count, and a locked account is refused without checking.
- */
+/** Checks the signed-in user's password with the same lock as the login. */
 export async function checkCurrentPassword(userId: string, password: string) {
   const user = await db.user.findUniqueOrThrow({
     where: { id: userId },
@@ -53,10 +49,6 @@ export async function checkCurrentPassword(userId: string, password: string) {
   return "WRONG_PASSWORD";
 }
 
-/**
- * The Credentials provider's `authorize`: returns the user for a right e-mail and password
- * (and code, with two-factor on), null for wrong ones, or throws one of PASSWORD_SIGN_IN_ERRORS.
- */
 export async function authorizeWithPassword(credentials: unknown) {
   const parsed = signInSchema.safeParse(credentials);
   if (!parsed.success) return null;

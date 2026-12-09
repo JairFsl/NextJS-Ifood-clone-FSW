@@ -19,7 +19,6 @@ interface ChangePasswordFormProps {
   hasPassword: boolean;
 }
 
-/** Creates or changes the password; on success the user is signed out to enter again with it. */
 const ChangePasswordForm = ({ hasPassword }: ChangePasswordFormProps) => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSigningOut, setIsSigningOut] = useState(false);

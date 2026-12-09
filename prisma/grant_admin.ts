@@ -2,7 +2,6 @@ import { PrismaClient, UserRole } from "@prisma/client";
 
 const USAGE = "Usage: pnpm admin:grant <email> [--revoke]";
 
-/** Gives (or with --revoke, removes) the admin role of a user who has already signed in once. */
 async function main() {
   const [email, flag] = process.argv.slice(2);
   if (!email || (flag && flag !== "--revoke")) throw new Error(USAGE);

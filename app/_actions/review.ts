@@ -14,7 +14,6 @@ export type ReviewRestaurantResult =
       error: "UNAUTHENTICATED" | "INVALID_REVIEW" | "NO_FINISHED_ORDER";
     };
 
-/** Saves the signed-in user's review of a restaurant they have a finished order from; reviewing again updates it. */
 export const reviewRestaurant = async (
   input: ReviewInput,
 ): Promise<ReviewRestaurantResult> => {

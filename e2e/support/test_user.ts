@@ -7,7 +7,6 @@ export const TEST_USER = {
   email: "e2e@example.test",
 };
 
-/** Browser state (written by `global_setup.ts`) that makes the app see the test user as signed in. */
 export const signedInState = path.join(
   __dirname,
   "..",

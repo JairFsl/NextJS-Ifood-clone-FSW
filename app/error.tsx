@@ -9,7 +9,6 @@ interface ErrorPageProps {
   reset: () => void;
 }
 
-/** Shown when a page fails to render; the header is left out because it loads data on the server. */
 const ErrorPage = ({ reset }: ErrorPageProps) => (
   <>
     <div className="px-5 pt-6">

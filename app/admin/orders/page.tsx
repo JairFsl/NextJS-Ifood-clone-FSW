@@ -19,7 +19,6 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-/** Admin view of the latest orders of every customer; other signed-in users get a not found page. */
 const AdminOrdersPage = async () => {
   const session = await requireSession("/admin/orders");
   if (!isAdmin(session)) notFound();

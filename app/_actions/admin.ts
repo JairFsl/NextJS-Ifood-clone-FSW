@@ -23,7 +23,6 @@ export type UpdateOrderStatusResult =
         | "INVALID_ORDER";
     };
 
-/** Lets an admin move any order to another status; everyone else is refused. */
 export const updateOrderStatus = async ({
   orderId,
   status,

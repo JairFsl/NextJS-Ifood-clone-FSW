@@ -14,7 +14,6 @@ import { db } from "./prisma";
 
 const { GITHUB_ID, GITHUB_SECRET } = process.env;
 
-/** The app's own origin, the only one sign-in callbacks may send people to. */
 export const APP_ORIGIN = new URL(
   process.env.NEXTAUTH_URL ?? "http://localhost:3000",
 ).origin;
@@ -24,7 +23,6 @@ const emailProvider = createEmailProvider(
   canSendSignInLink,
 );
 
-/** Google and password are always on; GitHub and the e-mail link join only when they are configured. */
 const providers: Provider[] = [
   CredentialsProvider({
     id: "credentials",
@@ -94,20 +92,15 @@ export const authOptions: AuthOptions = {
   },
 };
 
-/** A session issued before the last password change no longer counts (same-second tokens still do). */
 const isIssuedBefore = (issuedAt: unknown, changedAt: Date | null) =>
   typeof issuedAt === "number" &&
   changedAt !== null &&
   issuedAt < Math.floor(changedAt.getTime() / 1000);
 
-/** The role comes from the database on every request (jwt callback), so revoking it takes effect immediately. */
 export const isAdmin = (session: Session | null) =>
   session?.user.role === "ADMIN";
 
-/**
- * The signed-in session, or a redirect to the login page that comes back to `callbackPath`.
- * The middleware already sends visitors away; this also covers sessions ended after a password change.
- */
+/** Session of the signed-in user, or a redirect to the login page that comes back to `callbackPath`. */
 export async function requireSession(callbackPath: string) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {

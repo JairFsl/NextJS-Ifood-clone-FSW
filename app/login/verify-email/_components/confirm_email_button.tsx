@@ -12,7 +12,6 @@ interface ConfirmEmailButtonProps {
   token: string;
 }
 
-/** Uses the confirmation link and sends the person to the login page. */
 const ConfirmEmailButton = ({ token }: ConfirmEmailButtonProps) => {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();

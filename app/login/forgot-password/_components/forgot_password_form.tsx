@@ -11,7 +11,6 @@ import FormField from "@/app/_components/form_field";
 import { Button } from "@/app/_components/ui/button";
 import { emailSchema, EmailInput } from "@/app/_lib/auth_forms";
 
-/** Asks for the e-mail and always gives the same answer, so it does not reveal which e-mails have an account. */
 const ForgotPasswordForm = () => {
   const [result, setResult] = useState<{ ok: boolean } | null>(null);
   const {

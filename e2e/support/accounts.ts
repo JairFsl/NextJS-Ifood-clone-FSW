@@ -13,7 +13,7 @@ const hashAuthToken = (value: string) =>
     .update(value)
     .digest("hex");
 
-/** A fresh account that signs in with PASSWORD (any older one with this e-mail is removed). */
+/** Fresh account that signs in with PASSWORD. */
 export async function createPasswordUser(
   email: string,
   { verified = true, twoFactor = false } = {},
@@ -80,5 +80,5 @@ export async function submitPasswordLogin(
 export const sessionUser = async (page: Page) =>
   (await (await page.request.get("/api/auth/session")).json())?.user;
 
-/** Session tokens carry whole seconds: waiting over one makes a token issued before this older than what follows. */
+/** Waits over a second, so a session issued before is older than a password change after. */
 export const waitForNextSecond = (page: Page) => page.waitForTimeout(1100);

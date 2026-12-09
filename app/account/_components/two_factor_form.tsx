@@ -19,7 +19,6 @@ interface TwoFactorFormProps {
   isEnabled: boolean;
 }
 
-/** Shows whether the e-mailed code is on and switches it after the password is confirmed. */
 const TwoFactorForm = ({ isEnabled }: TwoFactorFormProps) => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const {

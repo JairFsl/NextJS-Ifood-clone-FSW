@@ -16,7 +16,6 @@ interface ResetPasswordFormProps {
   token: string;
 }
 
-/** New password twice; on success it goes to the login page with a notice. */
 const ResetPasswordForm = ({ token }: ResetPasswordFormProps) => {
   const router = useRouter();
   const [isLinkInvalid, setIsLinkInvalid] = useState(false);

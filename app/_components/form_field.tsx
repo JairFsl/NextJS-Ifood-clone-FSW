@@ -7,7 +7,7 @@ interface FormFieldProps extends InputProps {
   labelAction?: ReactNode;
 }
 
-/** A labelled input with its validation message, ready for react-hook-form's `register`. */
+/** Labelled input with its validation message, ready for react-hook-form's `register`. */
 const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
   ({ label, error, labelAction, ...inputProps }, ref) => {
     const id = useId();

@@ -18,11 +18,10 @@ const ORDER_ERROR_MESSAGE =
 const UNAVAILABLE_MESSAGE =
   "Alguns itens não estão mais disponíveis e saíram da sacola. Confira a sacola e finalize de novo.";
 
-/** Identifies the cart's contents, so an error is shown only while the cart is the one it happened with. */
+/** Identifies the cart's contents, so an error shows only while the cart is unchanged. */
 const cartKey = (products: CartProduct[]) =>
   products.map(({ id, quantity }) => `${id}:${quantity}`).join(",");
 
-/** The app's single cart sheet; any component opens it with `setCartOpen(true)` from the cart context. */
 const Cart = () => {
   const {
     products,
@@ -44,7 +43,6 @@ const Cart = () => {
   const errorMessage =
     orderError?.cartKey === cartKey(products) ? orderError.message : null;
 
-  /** Places the order and only reports success after it is saved. */
   const handleFinishOrderClick = async () => {
     if (!data?.user) {
       signIn();

@@ -7,7 +7,6 @@ import {
 import { issueLinkToken, issueTwoFactorCode } from "./auth_tokens";
 import { createMailer } from "./mailer";
 
-/** The app's mailer (Brevo or the console), or null when e-mail is not configured. */
 export const appMailer = createMailer();
 
 interface Recipient {
@@ -21,7 +20,6 @@ const appUrl = (path: string, params: Record<string, string>) => {
   return url.toString();
 };
 
-/** Each sender returns whether an e-mail went out (false when throttled or without a mailer). */
 export async function sendEmailVerification({ id, email }: Recipient) {
   if (!appMailer) return false;
   const token = await issueLinkToken(id, "EMAIL_VERIFICATION");

@@ -18,7 +18,7 @@ interface EmailParts {
   highlight?: string;
 }
 
-/** Builds the HTML and plain-text bodies with the same content: an intro, an optional button or code, and the closing note. */
+/** HTML and plain-text bodies of an account e-mail. */
 function buildEmail({
   subject,
   intro,

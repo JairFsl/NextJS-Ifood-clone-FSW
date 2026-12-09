@@ -14,7 +14,6 @@ interface LikeButtonProps {
   className?: string;
 }
 
-/** Favorites the restaurant (showing the change right away), or asks a visitor to sign in first. */
 const LikeButton = ({
   restaurantId,
   isFavorite,

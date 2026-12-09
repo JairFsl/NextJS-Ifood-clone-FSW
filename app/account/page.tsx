@@ -22,7 +22,6 @@ const PROVIDER_NAMES: Record<string, string> = {
   github: "GitHub",
 };
 
-/** The signed-in user's sign-in methods: password and the e-mailed code for password sign-ins. */
 const AccountPage = async () => {
   const session = await requireSession("/account");
   const user = await db.user.findUniqueOrThrow({

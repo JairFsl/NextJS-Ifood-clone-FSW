@@ -6,7 +6,6 @@ import { signOut } from "next-auth/react";
 import { CartContext } from "@/app/_context/cart";
 import { Button } from "../../ui/button";
 
-/** Signs out and empties the saved cart, so the next person on this browser does not see it. */
 const LogOutButton = () => {
   const { clearCart } = useContext(CartContext);
 

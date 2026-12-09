@@ -15,7 +15,6 @@ interface SignUpFormProps {
   callbackUrl: string;
 }
 
-/** Name, e-mail and password; on success it tells the person to confirm the e-mail. */
 const SignUpForm = ({ callbackUrl }: SignUpFormProps) => {
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);

@@ -5,7 +5,7 @@ interface FormAlertProps {
   variant?: "error" | "success";
 }
 
-/** A message box for a whole form: errors are announced right away, successes politely. */
+/** Message box for a whole form: errors are announced at once, successes politely. */
 const FormAlert = ({ children, variant = "error" }: FormAlertProps) => (
   <p
     role={variant === "error" ? "alert" : "status"}

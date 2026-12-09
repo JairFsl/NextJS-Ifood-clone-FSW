@@ -23,7 +23,6 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
   Refrigerantes: CupSodaIcon,
 };
 
-/** Side menu links to every category in the database. */
 const Categories = async () => {
   const categories = await db.category.findMany({
     select: { id: true, name: true },

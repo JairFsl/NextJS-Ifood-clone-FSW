@@ -67,7 +67,6 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
   return (
     <>
       <div className="relative z-20 mt-[-20px] rounded-t-3xl bg-white md:mt-0 md:rounded-none">
-        {/* RESTAURANT */}
         <Button
           asChild
           variant={"link"}
@@ -88,12 +87,9 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
           </Link>
         </Button>
 
-        {/* PRODCUT NAME */}
         <div className="px-5 pb-3 text-2xl font-bold">{product.name}</div>
 
-        {/* PRICE + QUANTITY*/}
         <div className="flex flex-row items-center justify-between px-5">
-          {/* PRODUCT PRICE */}
           <div className="flex flex-col">
             <div className="flex flex-row items-center gap-4 text-2xl font-bold">
               {formatPrice(Number(product.price), product.discountPercentage)}
@@ -111,7 +107,6 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
             )}
           </div>
 
-          {/* PRODUCT QUANTITY */}
           <div className="flex items-center gap-3 text-center">
             <Button
               variant={"outline"}
@@ -131,9 +126,7 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
           </div>
         </div>
 
-        {/* DELIVERY */}
         <Card className="mx-5 my-7 flex flex-row items-center justify-around rounded-md border border-solid border-gray-200 px-5 py-7 shadow-md">
-          {/* DELIVERY FEE */}
           <div className="flex-col">
             <div className="flex items-center gap-2">
               Entrega
@@ -148,7 +141,6 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
             </div>
           </div>
 
-          {/* DELIVERY TIME */}
           <div className="flex-col">
             <div className="flex items-center gap-2">
               Entrega
@@ -160,7 +152,6 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
           </div>
         </Card>
 
-        {/* DESCRIPTION */}
         <div className="px-5 py-2">
           <h2 className="pb-2 text-lg font-semibold">Sobre</h2>
           <p className="text-muted-foreground">{product.description}</p>

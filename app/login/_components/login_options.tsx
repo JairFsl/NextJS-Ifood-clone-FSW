@@ -25,7 +25,6 @@ interface LoginOptionsProps {
 const CODE_SENT_MESSAGE =
   "Enviamos um código de 6 dígitos para o seu e-mail. Digite-o abaixo para terminar de entrar.";
 
-/** OAuth buttons and the e-mail form: sign in with the password (plus the e-mailed code when two-factor is on) or get a sign-in link. */
 const LoginOptions = ({
   providers,
   canSendEmail,

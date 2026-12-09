@@ -1,7 +1,5 @@
-/** Where the login form keeps the address it sent a link to, for the "check your e-mail" page. */
 export const LOGIN_EMAIL_STORAGE_KEY = "fsw-ifood:login-email";
 
-/** Messages for the error codes NextAuth and the password sign-in send to the sign-in and error pages. */
 export const LOGIN_ERROR_MESSAGES: Record<string, string> = {
   Verification:
     "Este link de acesso expirou ou já foi usado. Peça um novo link para entrar.",
@@ -21,7 +19,6 @@ export const LOGIN_ERROR_MESSAGES: Record<string, string> = {
     "Código incorreto ou vencido. Confira o e-mail ou peça um novo código.",
 };
 
-/** Messages for the error codes of the account settings actions. */
 export const ACCOUNT_ERROR_MESSAGES = {
   UNAUTHENTICATED: "Sua sessão terminou. Entre de novo para continuar.",
   INVALID_INPUT: "Confira os dados e tente de novo.",
@@ -31,7 +28,6 @@ export const ACCOUNT_ERROR_MESSAGES = {
   NO_PASSWORD: "Crie uma senha antes de ligar a verificação em duas etapas.",
 } as const;
 
-/** Messages the login page shows after the account pages send people back to it (`?notice=`). */
 export const LOGIN_NOTICES: Record<string, string> = {
   "email-verified": "E-mail confirmado. Agora é só entrar com a sua senha.",
   "password-reset": "Senha criada. Entre com a nova senha.",
@@ -50,10 +46,7 @@ export const getLoginErrorMessage = (code: unknown) =>
     ? LOGIN_ERROR_MESSAGES[code]
     : DEFAULT_LOGIN_ERROR;
 
-/**
- * Keeps a callback URL only if it stays in this app (a path, or a full URL on `origin`),
- * so the login page cannot be used to send people to another site.
- */
+/** The callback URL as a path of this app, or "/" when it points to another site. */
 export function getSafeCallbackPath(value: unknown, origin: string) {
   if (typeof value !== "string" || !value) return "/";
 

@@ -5,7 +5,7 @@ export interface CapturedServerAction {
   url: string;
 }
 
-/** Rewrites the arguments of every Server Action the page sends, like a tampered client would. */
+/** Rewrites the arguments of every Server Action the page sends, like a tampered client. */
 export function rewriteServerActions(
   page: Page,
   rewrite: (args: unknown[]) => unknown[],
@@ -19,7 +19,7 @@ export function rewriteServerActions(
   });
 }
 
-/** Runs `trigger` and returns the id of the Server Action it calls, without letting the call reach the server. */
+/** Returns the id of the Server Action `trigger` calls, without letting the call reach the server. */
 export async function captureServerAction(
   page: Page,
   trigger: () => Promise<void>,

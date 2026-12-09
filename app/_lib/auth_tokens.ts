@@ -5,7 +5,6 @@ import { db } from "./prisma";
 
 const MINUTE_MS = 60 * 1000;
 
-/** At most one e-mail of each kind per address per minute. */
 export const EMAIL_INTERVAL_MS = MINUTE_MS;
 
 export const TOKEN_LIFETIME_MS: Record<AuthTokenType, number> = {
@@ -16,7 +15,7 @@ export const TOKEN_LIFETIME_MS: Record<AuthTokenType, number> = {
 
 export const MAX_TWO_FACTOR_ATTEMPTS = 5;
 
-/** Only this keyed hash is stored, so a database leak does not reveal usable links or codes. */
+/** Keyed hash: the only form in which links and codes are stored. */
 export const hashAuthToken = (value: string) =>
   createHmac("sha256", process.env.NEXTAUTH_SECRET!)
     .update(value)
@@ -24,10 +23,7 @@ export const hashAuthToken = (value: string) =>
 
 const twoFactorValue = (userId: string, code: string) => `${userId}:${code}`;
 
-/**
- * Saves a new token of `type` for the user (replacing older ones) and returns its value,
- * or null when one was issued less than a minute ago.
- */
+/** Saves a new token of `type` and returns its value, or null when one was issued less than a minute ago. */
 async function issueToken(
   userId: string,
   type: AuthTokenType,
@@ -59,7 +55,6 @@ async function issueToken(
   return value;
 }
 
-/** A random link token (e-mail confirmation or password reset), or null when throttled. */
 export function issueLinkToken(
   userId: string,
   type: Exclude<AuthTokenType, "TWO_FACTOR">,
@@ -68,7 +63,6 @@ export function issueLinkToken(
   return issueToken(userId, type, value, hashAuthToken(value));
 }
 
-/** A 6-digit sign-in code, or null when throttled (the previous code still works). */
 export function issueTwoFactorCode(userId: string) {
   const code = randomInt(0, 1_000_000).toString().padStart(6, "0");
   return issueToken(
@@ -79,7 +73,7 @@ export function issueTwoFactorCode(userId: string) {
   );
 }
 
-/** Uses up a link token: returns its user id, or null when it is unknown, of another type or expired. */
+/** Uses up a link token and returns its user id, or null when it is unknown, of another type or expired. */
 export async function consumeLinkToken(
   value: string,
   type: Exclude<AuthTokenType, "TWO_FACTOR">,
@@ -95,7 +89,6 @@ export async function consumeLinkToken(
     : null;
 }
 
-/** Checks a sign-in code; each wrong try counts, and the code is dropped after the last allowed try. */
 export async function consumeTwoFactorCode(userId: string, code: string) {
   const token = await db.authToken.findFirst({
     where: { userId, type: "TWO_FACTOR" },
@@ -116,7 +109,6 @@ export async function consumeTwoFactorCode(userId: string, code: string) {
   return false;
 }
 
-/** NextAuth stores sign-in links as sha256(token + secret); a link counts as recent in its first minute. */
 export async function canSendSignInLink(identifier: string, token: string) {
   const ownHash = createHash("sha256")
     .update(`${token}${process.env.NEXTAUTH_SECRET}`)

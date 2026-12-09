@@ -9,7 +9,6 @@ interface ListPageSkeletonProps {
   item: "product" | "restaurant";
 }
 
-/** Loading state of a ListPage; without a title, the title is a placeholder too. */
 const ListPageSkeleton = ({ title, item }: ListPageSkeletonProps) => {
   const isProduct = item === "product";
   const Card = isProduct ? ProductCardSkeleton : RestaurantCardSkeleton;

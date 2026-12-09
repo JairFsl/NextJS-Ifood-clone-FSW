@@ -63,7 +63,6 @@ const writeStoredCart = (products: CartProduct[]) => {
   } catch {}
 };
 
-/** Holds the cart, kept in localStorage so it survives reloads and the sign-in redirect, and whether the cart sheet is open. */
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [products, setProducts] = useState<CartProduct[]>([]);
   const [isRestored, setIsRestored] = useState(false);

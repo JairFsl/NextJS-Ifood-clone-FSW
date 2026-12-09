@@ -40,7 +40,6 @@ interface RoutesButtonProps {
   isAdmin: boolean;
 }
 
-/** Signed-in user's pages, plus the orders panel for admins; the current page is highlighted. */
 const RoutesButton = ({ isAdmin }: RoutesButtonProps) => {
   const pathName = usePathname();
   const routes = isAdmin ? [...ROUTES, ADMIN_ROUTE] : ROUTES;

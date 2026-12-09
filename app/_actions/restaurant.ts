@@ -14,7 +14,6 @@ export type ToggleFavoriteRestaurantResult =
   | { ok: true }
   | { ok: false; error: "UNAUTHENTICATED" | "INVALID_RESTAURANT" };
 
-/** Adds the restaurant to the signed-in user's favorites, or removes it if it is already there. */
 export const toggleFavoriteRestaurant = async ({
   restaurantId,
   callbackPath,

@@ -6,7 +6,6 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-/** First letter of the first and last names, e.g. "Maria da Silva" gives "MS" and "Maria" gives "M". */
 export function getInitials(name?: string | null) {
   const words = name?.trim().split(/\s+/).filter(Boolean) ?? [];
   if (words.length === 0) return "";
@@ -16,7 +15,6 @@ export function getInitials(name?: string | null) {
   return (first + last).toUpperCase();
 }
 
-/** Escapes the LIKE wildcards (% and _) so a search term matches literally; Prisma does not escape them. */
 export const escapeLikePattern = (term: string) =>
   term.replace(/[\\%_]/g, "\\$&");
 

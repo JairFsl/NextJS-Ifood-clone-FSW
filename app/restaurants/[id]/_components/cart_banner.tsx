@@ -22,7 +22,6 @@ const CartBanner = ({ restaurantId }: ICartBannerProps) => {
     <>
       <div className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-screen-xl bg-white p-5">
         <div className="flex items-center justify-between">
-          {/* VALUE */}
           <div className="flex flex-col items-center">
             <span className="text-sm font-medium text-muted-foreground">
               Total sem entrega
@@ -38,7 +37,6 @@ const CartBanner = ({ restaurantId }: ICartBannerProps) => {
             </div>
           </div>
 
-          {/* BUTTON */}
           <div>
             <BottomButton text="Ver Sacola" onClick={() => setCartOpen(true)} />
           </div>

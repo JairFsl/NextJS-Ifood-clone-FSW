@@ -1039,7 +1039,6 @@ const REVIEW_COMMENTS = [
   "Porção generosa.",
 ];
 
-/** Creates sample customers and reviews; every fourth restaurant is left without reviews to show the "Novo" state. */
 const createReviews = async () => {
   const reviewers = await Promise.all(
     [1, 2, 3, 4, 5].map((number) =>

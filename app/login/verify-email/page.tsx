@@ -13,7 +13,6 @@ interface VerifyEmailPageProps {
   searchParams: { token?: string | string[] };
 }
 
-/** Confirms only on a click: some e-mail apps open links on their own, and that must not use the link up. */
 const VerifyEmailPage = ({ searchParams }: VerifyEmailPageProps) => {
   const token =
     typeof searchParams.token === "string" ? searchParams.token : "";

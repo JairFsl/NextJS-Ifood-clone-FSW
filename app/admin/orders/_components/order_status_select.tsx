@@ -12,7 +12,6 @@ interface OrderStatusSelectProps {
   status: OrderStatus;
 }
 
-/** Saves the new status as soon as the admin picks it, going back to the saved one on failure. */
 const OrderStatusSelect = ({ orderId, status }: OrderStatusSelectProps) => {
   const [value, setValue] = useState(status);
   const [savedStatus, setSavedStatus] = useState(status);

@@ -2,7 +2,7 @@ import { encode } from "next-auth/jwt";
 
 const THIRTY_DAYS_S = 30 * 24 * 60 * 60;
 
-/** A session cookie for `user`, signed like NextAuth does after a login. */
+/** Session cookie for `user`, signed like NextAuth does after a login. */
 export async function createSessionCookie(user: {
   id: string;
   name?: string | null;

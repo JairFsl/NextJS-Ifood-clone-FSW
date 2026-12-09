@@ -9,7 +9,6 @@ interface RestaurantProductsProps {
   restaurant: RestaurantItemProps;
 }
 
-/** "Mais Pedidos" plus one list per category, from a single products query. */
 const RestaurantProducts = async ({ restaurant }: RestaurantProductsProps) => {
   const products = await db.product.findMany({
     where: {

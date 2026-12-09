@@ -25,7 +25,6 @@ const isValidItem = (item: {
   item.quantity >= 1 &&
   item.quantity <= MAX_ITEM_QUANTITY;
 
-/** Validates the items sent by the client, keeping only productId and quantity. Returns null if anything is invalid. */
 export function parseOrderItems(input: unknown): OrderItemInput[] | null {
   if (!Array.isArray(input) || input.length === 0) return null;
   if (input.length > MAX_ORDER_ITEMS) return null;
@@ -41,7 +40,6 @@ export function parseOrderItems(input: unknown): OrderItemInput[] | null {
   return productIds.size === items.length ? items : null;
 }
 
-/** Order totals from database prices, with the discount rounded to cents. */
 export function calculateOrderTotals(
   items: PricedOrderItem[],
   deliveryFee: Prisma.Decimal,

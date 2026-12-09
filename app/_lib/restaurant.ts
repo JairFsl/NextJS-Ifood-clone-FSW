@@ -10,7 +10,6 @@ export interface RestaurantCard<T extends Restaurant = Restaurant> {
   rating: number | null;
 }
 
-/** Ids of the signed-in user's favorite restaurants; empty for visitors. Runs once per request. */
 export const getFavoriteRestaurantIds = cache(async () => {
   const session = await getServerSession(authOptions);
   if (!session?.user) return new Set<string>();
@@ -22,7 +21,6 @@ export const getFavoriteRestaurantIds = cache(async () => {
   return new Set(favorites.map(({ restaurantId }) => restaurantId));
 });
 
-/** Average review rating of each restaurant that has reviews. */
 export async function getRestaurantRatings(restaurantIds: string[]) {
   if (restaurantIds.length === 0) return new Map<string, number>();
 
@@ -36,7 +34,7 @@ export async function getRestaurantRatings(restaurantIds: string[]) {
   );
 }
 
-/** Adds the viewer's favorite state and the average rating to each restaurant of a list. */
+/** Restaurants with the viewer's favorite state and their average rating. */
 export async function getRestaurantCards<T extends Restaurant>(
   restaurants: T[],
 ): Promise<RestaurantCard<T>[]> {

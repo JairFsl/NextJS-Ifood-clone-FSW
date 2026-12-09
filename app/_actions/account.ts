@@ -22,10 +22,6 @@ export type ChangePasswordResult =
       error: "UNAUTHENTICATED" | "INVALID_INPUT" | PasswordCheckError;
     };
 
-/**
- * Creates the signed-in user's first password, or changes it after checking the current one.
- * Every open session ends, this one included, so the user signs in again with the new password.
- */
 export const changePassword = async (
   input: ChangePasswordInput,
 ): Promise<ChangePasswordResult> => {
@@ -67,7 +63,6 @@ export type SetTwoFactorResult =
         | PasswordCheckError;
     };
 
-/** Turns the e-mailed sign-in code on or off; needs the user's password. */
 export const setTwoFactor = async (
   input: TwoFactorSettingInput,
 ): Promise<SetTwoFactorResult> => {

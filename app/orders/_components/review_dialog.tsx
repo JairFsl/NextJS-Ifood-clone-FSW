@@ -25,7 +25,6 @@ interface ReviewDialogProps {
   review: SavedReview | null;
 }
 
-/** Lets the user rate a restaurant from a finished order, or change the rating they gave. */
 const ReviewDialog = ({
   restaurantId,
   restaurantName,

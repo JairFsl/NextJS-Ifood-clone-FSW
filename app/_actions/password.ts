@@ -26,10 +26,6 @@ const findUserByEmail = (email: string) =>
     select: { id: true, email: true, passwordHash: true, emailVerified: true },
   });
 
-/**
- * Creates an account with a password and e-mails the confirmation link. The answer is the same
- * whether the e-mail is new or not: an existing account gets an e-mail about it instead.
- */
 export const signUp = async (
   input: SignUpInput,
 ): Promise<Result<"INVALID_INPUT" | "UNAVAILABLE">> => {
@@ -66,7 +62,6 @@ export const signUp = async (
   return { ok: true };
 };
 
-/** Confirms the e-mail of the account the link was sent to. */
 export const verifyEmail = async (
   token: string,
 ): Promise<Result<"INVALID_TOKEN">> => {
@@ -83,7 +78,6 @@ export const verifyEmail = async (
   return { ok: true };
 };
 
-/** E-mails a link to create a new password; answers the same whether the account exists or not. */
 export const requestPasswordReset = async (
   input: EmailInput,
 ): Promise<Result<"INVALID_INPUT" | "UNAVAILABLE">> => {
@@ -96,10 +90,6 @@ export const requestPasswordReset = async (
   return { ok: true };
 };
 
-/**
- * Sets the password of the account the reset link was sent to. Opening the link proves the
- * e-mail, so it is confirmed too; the lock is lifted and every open session ends.
- */
 export const resetPassword = async (
   input: ResetPasswordInput,
 ): Promise<Result<"INVALID_INPUT" | "INVALID_TOKEN">> => {

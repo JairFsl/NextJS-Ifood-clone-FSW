@@ -1,6 +1,5 @@
 import type { OrderStatus } from "@prisma/client";
 
-/** Label and badge color of each order status, in the order an order goes through them. */
 export const ORDER_STATUSES: Record<
   OrderStatus,
   { label: string; className: string }

@@ -8,7 +8,6 @@ export const MAX_ITEM_QUANTITY = 99;
 const clampQuantity = (quantity: number) =>
   Math.min(Math.max(Math.trunc(quantity), 1), MAX_ITEM_QUANTITY);
 
-/** Keeps only what the cart needs to show a product; checkout prices come from the server. */
 export const toCartProduct = (
   product: ProductsItemProps,
   quantity: number,
@@ -23,10 +22,6 @@ export const toCartProduct = (
   quantity: clampQuantity(quantity),
 });
 
-/**
- * Adds products to the cart, summing the quantity of products already in it.
- * The cart holds a single restaurant: `emptyCart` or a product from another restaurant starts a new cart.
- */
 export function addToCart(
   cart: CartProduct[],
   products: CartProduct[],
@@ -88,7 +83,6 @@ const isCartProduct = (value: unknown): value is CartProduct => {
   );
 };
 
-/** Reads a cart saved in the browser; anything invalid, from an old format or from several restaurants gives an empty cart. */
 export function parseStoredCart(raw: string | null): CartProduct[] {
   if (!raw) return [];
 

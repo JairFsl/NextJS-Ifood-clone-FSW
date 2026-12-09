@@ -1,6 +1,6 @@
 import ProductCardSkeleton from "./product_card_skeleton";
 
-/** Loading state of the restaurant and product pages: picture, details and a product list. */
+/** Loading state of the restaurant and product pages. */
 const DetailsPageSkeleton = () => (
   <div aria-busy="true">
     <div className="md:grid md:grid-cols-2 md:gap-6 md:px-5 md:pt-6">

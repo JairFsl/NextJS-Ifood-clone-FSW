@@ -1,7 +1,6 @@
 import { OrderStatus, PrismaClient } from "@prisma/client";
 import { TEST_USER } from "./test_user";
 
-/** Throws unless DATABASE_URL points to a test database, so tests never touch development data. */
 export function assertTestDatabase() {
   const url = process.env.DATABASE_URL;
   const databaseName = url ? new URL(url).pathname.slice(1) : "(not set)";
@@ -36,7 +35,7 @@ interface TestOrderOptions {
   createdAt?: Date;
 }
 
-/** Saves an order (for the test user by default) straight in the database, with quantities 1, 2, 3... */
+/** Saves an order straight in the database, with quantities 1, 2, 3... */
 export async function createTestOrder({
   restaurantName,
   userId = TEST_USER.id,

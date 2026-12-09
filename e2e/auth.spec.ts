@@ -4,7 +4,6 @@ import { db } from "./support/db";
 import { createSessionCookie } from "./support/session";
 import { TEST_USER } from "./support/test_user";
 
-/** Starts an OAuth sign-in like the sign-in page does and returns where NextAuth redirects, without following it. */
 async function signInRedirect(request: APIRequestContext, providerId: string) {
   const { csrfToken } = await (await request.get("/api/auth/csrf")).json();
   const response = await request.post(`/api/auth/signin/${providerId}`, {
@@ -68,7 +67,7 @@ test.describe("G8: login por link no e-mail", () => {
   const NEW_EMAIL = "novo.cliente@example.test";
   const MINUTE_MS = 60 * 1000;
 
-  /** Saves a sign-in token the way NextAuth does and returns the raw token that goes in the link. */
+  /** Saves a sign-in token the way NextAuth does and returns the raw value for the link. */
   async function createSignInToken(
     email: string,
     expiresInMs = 10 * MINUTE_MS,

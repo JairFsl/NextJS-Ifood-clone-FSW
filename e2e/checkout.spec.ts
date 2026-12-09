@@ -8,6 +8,8 @@ import {
 import { signedInState, TEST_USER } from "./support/test_user";
 
 const ORDER_ERROR = "Não foi possível finalizar o pedido. Tente novamente.";
+const ORDER_REFUSED =
+  /Não foi possível finalizar o pedido|não estão mais disponíveis/;
 
 const countOrders = () => db.order.count({ where: { userId: TEST_USER.id } });
 
@@ -185,7 +187,7 @@ test.describe("logado", () => {
 
       await finishOrder(page);
 
-      await expect(page.getByText(ORDER_ERROR)).toBeVisible();
+      await expect(page.getByText(ORDER_REFUSED)).toBeVisible();
       expect(await countOrders()).toBe(0);
     });
   }

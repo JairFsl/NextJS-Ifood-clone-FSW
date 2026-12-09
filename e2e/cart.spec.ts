@@ -181,6 +181,42 @@ test.describe("logado", () => {
     await expect(cartSheet(page).getByText(product.name)).toBeVisible();
   });
 
+  test("R: produto que saiu do cardápio sai da sacola com um aviso que some quando a sacola muda", async ({
+    page,
+  }) => {
+    const product = await addProductToCart(page, "Pizza Hut");
+    await page.evaluate((key) => {
+      const [item] = JSON.parse(localStorage.getItem(key)!);
+      const removed = {
+        ...item,
+        id: crypto.randomUUID(),
+        name: "Prato Antigo",
+      };
+      localStorage.setItem(key, JSON.stringify([item, removed]));
+    }, CART_STORAGE_KEY);
+    await page.goto("/");
+    await openHeaderCart(page);
+    await expect(cartSheet(page).getByText("Prato Antigo")).toBeVisible();
+
+    await page.getByRole("button", { name: "Finalizar Pedido" }).click();
+
+    const notice = cartSheet(page).getByRole("alert");
+    await expect(notice).toHaveText(/Alguns itens não estão mais disponíveis/);
+    await expect(cartSheet(page).getByText("Prato Antigo")).toHaveCount(0);
+    expect(await readStoredCart(page)).toEqual([
+      expect.objectContaining({ id: product.id }),
+    ]);
+    expect(await db.order.count({ where: { userId: TEST_USER.id } })).toBe(0);
+
+    await cartSheet(page)
+      .getByRole("button", { name: "Aumentar quantidade" })
+      .click();
+    await expect(notice).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Finalizar Pedido" }).click();
+    await expect(page.getByText("Pedido realizado com sucesso!")).toBeVisible();
+  });
+
   test("C11: sair da conta limpa a sacola salva", async ({ page, baseURL }) => {
     await page.route("**/api/auth/signout", (route) =>
       route.fulfill({ json: { url: `${baseURL}/` } }),

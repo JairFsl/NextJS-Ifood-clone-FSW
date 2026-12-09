@@ -11,20 +11,38 @@ import { CheckCircle2Icon, Loader2Icon } from "lucide-react";
 import { Sheet, SheetContent } from "./ui/sheet";
 import { createOrder } from "../_actions/order";
 import { signIn, useSession } from "next-auth/react";
+import { CartProduct } from "../_types/Product/ProductsItemProps";
 
 const ORDER_ERROR_MESSAGE =
   "Não foi possível finalizar o pedido. Tente novamente.";
+const UNAVAILABLE_MESSAGE =
+  "Alguns itens não estão mais disponíveis e saíram da sacola. Confira a sacola e finalize de novo.";
+
+/** Identifies the cart's contents, so an error is shown only while the cart is the one it happened with. */
+const cartKey = (products: CartProduct[]) =>
+  products.map(({ id, quantity }) => `${id}:${quantity}`).join(",");
 
 /** The app's single cart sheet; any component opens it with `setCartOpen(true)` from the cart context. */
 const Cart = () => {
-  const { products, orderInfo, clearCart, isCartOpen, setCartOpen } =
-    useContext(CartContext);
+  const {
+    products,
+    orderInfo,
+    clearCart,
+    removeProductFromCart,
+    isCartOpen,
+    setCartOpen,
+  } = useContext(CartContext);
 
   const { data } = useSession();
 
   const [openDialog, setOpenDialog] = useState<boolean>(false);
   const [isSubmitLoading, setIsSubmitLoading] = useState<boolean>(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [orderError, setOrderError] = useState<{
+    message: string;
+    cartKey: string;
+  } | null>(null);
+  const errorMessage =
+    orderError?.cartKey === cartKey(products) ? orderError.message : null;
 
   /** Places the order and only reports success after it is saved. */
   const handleFinishOrderClick = async () => {
@@ -34,7 +52,7 @@ const Cart = () => {
     }
 
     setIsSubmitLoading(true);
-    setErrorMessage(null);
+    setOrderError(null);
 
     try {
       const result = await createOrder(
@@ -46,11 +64,25 @@ const Cart = () => {
         setOpenDialog(true);
       } else if (result.error === "UNAUTHENTICATED") {
         signIn();
+      } else if (result.error === "UNAVAILABLE_PRODUCTS") {
+        result.productIds.forEach(removeProductFromCart);
+        setOrderError({
+          message: UNAVAILABLE_MESSAGE,
+          cartKey: cartKey(
+            products.filter(({ id }) => !result.productIds.includes(id)),
+          ),
+        });
       } else {
-        setErrorMessage(ORDER_ERROR_MESSAGE);
+        setOrderError({
+          message: ORDER_ERROR_MESSAGE,
+          cartKey: cartKey(products),
+        });
       }
     } catch {
-      setErrorMessage(ORDER_ERROR_MESSAGE);
+      setOrderError({
+        message: ORDER_ERROR_MESSAGE,
+        cartKey: cartKey(products),
+      });
     } finally {
       setIsSubmitLoading(false);
     }
@@ -69,13 +101,11 @@ const Cart = () => {
 
           <div className="z-30 w-full pb-5">
             <Card className="px-5">
-              {/* SUBTOTAL */}
               <div className="flex flex-row justify-between border-b py-2">
                 <span className="self-center text-center">Subtotal</span>
                 <span>{formatPrice(orderInfo.subTotal)}</span>
               </div>
 
-              {/* DELIVERY */}
               <div className="flex flex-row justify-between border-b py-2">
                 <span className="self-center text-center">Entrega</span>
                 <span
@@ -95,7 +125,6 @@ const Cart = () => {
                 </span>
               </div>
 
-              {/* DISCOUNT */}
               <div className="flex flex-row justify-between border-b py-2">
                 <span className="self-center text-center">Descontos</span>
                 <span>
@@ -105,7 +134,6 @@ const Cart = () => {
                 </span>
               </div>
 
-              {/* TOTAL */}
               <div className="flex flex-row justify-between py-2">
                 <span className="self-center text-center font-bold">Total</span>
                 <span className="font-bold">

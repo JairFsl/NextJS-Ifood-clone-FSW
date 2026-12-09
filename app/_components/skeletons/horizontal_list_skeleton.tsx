@@ -1,3 +1,4 @@
+import HorizontalList from "@/app/_components/horizontal_list";
 import ProductCardSkeleton from "./product_card_skeleton";
 import RestaurantCardSkeleton from "./restaurant_card_skeleton";
 
@@ -10,11 +11,11 @@ const HorizontalListSkeleton = ({ item }: HorizontalListSkeletonProps) => {
     item === "product" ? ProductCardSkeleton : RestaurantCardSkeleton;
 
   return (
-    <div className="flex gap-4 overflow-x-scroll px-5 [&::-webkit-scrollbar]:hidden">
+    <HorizontalList>
       {Array.from({ length: 3 }, (_, index) => (
         <Card key={index} />
       ))}
-    </div>
+    </HorizontalList>
   );
 };
 

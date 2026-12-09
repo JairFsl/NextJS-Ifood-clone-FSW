@@ -1,13 +1,13 @@
 import { AlarmClockIcon, BikeIcon, StarIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { Restaurant } from "@prisma/client";
+import { RestaurantSummary } from "@/app/_lib/restaurant";
 import { formatRating } from "@/app/_lib/review";
 import { cn, formatPrice } from "@/app/_lib/utils";
 import LikeButton from "./like_button";
 
 interface RestaurantItemProps {
-  restaurant: Restaurant;
+  restaurant: RestaurantSummary;
   isFavorite: boolean;
   rating: number | null;
   className?: string;
@@ -30,8 +30,7 @@ const RestaurantItem = ({
             src={restaurant.imageUrl}
             alt={restaurant.name}
             fill
-            sizes="100%"
-            quality={100}
+            sizes="(min-width: 1024px) 430px, (min-width: 768px) 50vw, 100vw"
             className="rounded-lg object-cover shadow-sm"
           />
 
@@ -55,7 +54,7 @@ const RestaurantItem = ({
               <span className="text-sm text-muted-foreground">
                 {Number(restaurant.deliveryFee) > 0
                   ? formatPrice(Number(restaurant.deliveryFee))
-                  : `Entrega Grátis`}
+                  : "Entrega Grátis"}
               </span>
             </div>
 

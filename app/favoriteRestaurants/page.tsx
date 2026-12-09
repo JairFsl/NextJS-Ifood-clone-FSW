@@ -3,7 +3,11 @@ import RestaurantItem from "@/app/_components/restaurant_item";
 import ListPage from "@/app/_components/vertical_list";
 import { requireSession } from "@/app/_lib/auth";
 import { db } from "@/app/_lib/prisma";
-import { getRestaurantCards, RestaurantCard } from "@/app/_lib/restaurant";
+import {
+  getRestaurantRatings,
+  RestaurantCard,
+  restaurantSummarySelect,
+} from "@/app/_lib/restaurant";
 
 const renderRestaurant = (card: RestaurantCard) => (
   <RestaurantItem
@@ -20,13 +24,18 @@ const FavoriteRestaurantsPage = async () => {
 
   const favorites = await db.favoriteRestaurants.findMany({
     where: { userId: session.user.id },
-    select: { restaurant: true },
+    select: { restaurant: { select: restaurantSummarySelect } },
     orderBy: { createdAt: "desc" },
   });
-
-  const cards = await getRestaurantCards(
-    favorites.map(({ restaurant }) => restaurant),
+  const ratings = await getRestaurantRatings(
+    favorites.map(({ restaurant }) => restaurant.id),
   );
+
+  const cards: RestaurantCard[] = favorites.map(({ restaurant }) => ({
+    restaurant,
+    isFavorite: true,
+    rating: ratings.get(restaurant.id) ?? null,
+  }));
 
   return (
     <ListPage

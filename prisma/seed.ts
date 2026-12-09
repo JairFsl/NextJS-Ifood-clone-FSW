@@ -5,6 +5,28 @@ const prismaClient = new PrismaClient();
 const description =
   "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean nec nisl lorem. Praesent pharetra, sapien ut fringilla malesuada, nisi felis ullamcorper ex, eu consectetur elit dolor sed dolor. Praesent orci mi, auctor aliquet semper vitae, volutpat quis augue. Cras porta sapien nec pharetra laoreet. Sed at velit sit amet mauris varius volutpat sit amet id mauris. Maecenas vitae mattis ante. Morbi nulla quam, sagittis at orci eu, scelerisque auctor neque.";
 
+interface ProductSeed {
+  name: string;
+  price: number;
+  description: string;
+  discountPercentage: number;
+  imageUrl: string;
+  restaurant: { connect: { id: string } };
+  category: { connect: { id: string } };
+}
+
+const createProducts = async (products: ProductSeed[]) => {
+  await prismaClient.product.createMany({
+    data: products.map(({ restaurant, category, ...product }) => ({
+      ...product,
+      restaurantId: restaurant.connect.id,
+      categoryId: category.connect.id,
+    })),
+  });
+
+  for (const product of products) console.log(`Created ${product.name}`);
+};
+
 const createBurguers = async (
   desertsCategoryId: string,
   juicesCategoryId: string,
@@ -189,13 +211,7 @@ const createBurguers = async (
       },
     ];
 
-    for (const product of burguerProducts) {
-      await prismaClient.product.create({
-        data: product,
-      });
-
-      console.log(`Created ${product.name}`);
-    }
+    await createProducts(burguerProducts);
   }
 };
 
@@ -365,13 +381,7 @@ const createPizzas = async (
       },
     ];
 
-    for (const product of pizzaProducts) {
-      await prismaClient.product.create({
-        data: product,
-      });
-
-      console.log(`Created ${product.name}`);
-    }
+    await createProducts(pizzaProducts);
   }
 };
 
@@ -559,13 +569,7 @@ const createJapanese = async (
       },
     ];
 
-    for (const product of japaneseProducts) {
-      await prismaClient.product.create({
-        data: product,
-      });
-
-      console.log(`Created ${product.name}`);
-    }
+    await createProducts(japaneseProducts);
   }
 };
 
@@ -753,13 +757,7 @@ const createBrazilian = async (
       },
     ];
 
-    for (const product of brazilianProducts) {
-      await prismaClient.product.create({
-        data: product,
-      });
-
-      console.log(`Created ${product.name}`);
-    }
+    await createProducts(brazilianProducts);
   }
 };
 
@@ -888,13 +886,7 @@ const createDeserts = async (restaurantId: string, categoryId: string) => {
     },
   ];
 
-  for (const product of desertProducts) {
-    await prismaClient.product.create({
-      data: product,
-    });
-
-    console.log(`Created ${product.name}`);
-  }
+  await createProducts(desertProducts);
 };
 
 const createJuices = async (restaurantId: string, categoryId: string) => {
@@ -1022,13 +1014,7 @@ const createJuices = async (restaurantId: string, categoryId: string) => {
     },
   ];
 
-  for (const product of juiceProducts) {
-    await prismaClient.product.create({
-      data: product,
-    });
-
-    console.log(`Created ${product.name}`);
-  }
+  await createProducts(juiceProducts);
 };
 
 const REVIEW_COMMENTS = [

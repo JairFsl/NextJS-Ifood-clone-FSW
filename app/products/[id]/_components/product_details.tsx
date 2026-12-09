@@ -1,68 +1,34 @@
 "use client";
 
-import BottomButton from "@/app/_components/bottom_button";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/app/_components/ui/alert-dialog";
-import { Button } from "@/app/_components/ui/button";
-import { Card } from "@/app/_components/ui/card";
-import { CartContext } from "@/app/_context/cart";
-import { formatPrice } from "@/app/_lib/utils";
-import { ProductsItemProps } from "@/app/_types/Product/ProductsItemProps.d";
-import {
-  AlarmClockIcon,
-  ArrowDownIcon,
-  BikeIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-} from "lucide-react";
+import { useState } from "react";
+import { Restaurant } from "@prisma/client";
+import { ArrowDownIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useContext, useState } from "react";
+import AddToCartButton from "@/app/_components/add_to_cart_button";
+import BottomButton from "@/app/_components/bottom_button";
+import DeliveryInfo from "@/app/_components/delivery_info";
+import { Button } from "@/app/_components/ui/button";
+import { CartProductSource, MAX_ITEM_QUANTITY } from "@/app/_lib/cart";
+import { formatPrice } from "@/app/_lib/utils";
 
 interface ProductDetailsProps {
-  product: ProductsItemProps;
+  product: CartProductSource & {
+    description: string;
+    restaurant: Pick<
+      Restaurant,
+      "name" | "imageUrl" | "deliveryFee" | "deliveryTimeMinutes"
+    >;
+  };
 }
 
 const ProductDetails = ({ product }: ProductDetailsProps) => {
-  const { products, addProductsToCart, setCartOpen } = useContext(CartContext);
-  const [quantity, setQuantity] = useState<number>(1);
-  const [openAlertDialog, setOpenAlertDialog] = useState<boolean>(false);
+  const [quantity, setQuantity] = useState(1);
 
-  const handleIncrement = () =>
-    setQuantity((prevState) => {
-      if (prevState === 99) return prevState;
-      return prevState + 1;
-    });
-  const handleDecrement = () =>
-    setQuantity((prevState) => {
-      if (prevState === 1) return prevState;
-      return prevState - 1;
-    });
-
-  const addToCart = ({ emptyCart }: { emptyCart?: boolean }) => {
-    addProductsToCart([{ product, quantity }], { emptyCart });
-    setCartOpen(true);
-  };
-
-  const handleAddProduct = () => {
-    const hasItemFromDifferentRestaurant = products.some(
-      (cartProduct) => cartProduct.restaurantId !== product.restaurantId,
+  const changeQuantity = (amount: number) =>
+    setQuantity((current) =>
+      Math.min(Math.max(current + amount, 1), MAX_ITEM_QUANTITY),
     );
-
-    if (hasItemFromDifferentRestaurant) return setOpenAlertDialog(true);
-
-    addToCart({
-      emptyCart: false,
-    });
-  };
 
   return (
     <>
@@ -78,8 +44,7 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
                 src={product.restaurant.imageUrl}
                 alt={product.restaurant.name}
                 fill
-                sizes="100%"
-                quality={100}
+                sizes="24px"
                 className="rounded-full object-cover shadow-sm"
               />
             </div>
@@ -111,8 +76,10 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
             <Button
               variant={"outline"}
               size={"icon"}
+              aria-label="Diminuir quantidade"
               className="border-gray-200 text-foreground"
-              onClick={handleDecrement}
+              onClick={() => changeQuantity(-1)}
+              disabled={quantity === 1}
             >
               <ChevronLeftIcon size={16} />
             </Button>
@@ -120,37 +87,22 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
               {quantity}
             </div>
 
-            <Button size={"icon"} onClick={handleIncrement}>
+            <Button
+              size={"icon"}
+              aria-label="Aumentar quantidade"
+              onClick={() => changeQuantity(1)}
+              disabled={quantity === MAX_ITEM_QUANTITY}
+            >
               <ChevronRightIcon size={16} />
             </Button>
           </div>
         </div>
 
-        <Card className="mx-5 my-7 flex flex-row items-center justify-around rounded-md border border-solid border-gray-200 px-5 py-7 shadow-md">
-          <div className="flex-col">
-            <div className="flex items-center gap-2">
-              Entrega
-              <BikeIcon size={16} className="text-primary" />
-            </div>
-            <div className="text-center font-bold">
-              {Number(product.restaurant.deliveryFee) > 0 ? (
-                <p>{formatPrice(Number(product.restaurant.deliveryFee))}</p>
-              ) : (
-                "Grátis"
-              )}
-            </div>
-          </div>
-
-          <div className="flex-col">
-            <div className="flex items-center gap-2">
-              Entrega
-              <AlarmClockIcon size={16} className="text-primary" />
-            </div>
-            <div className="text-center font-bold">
-              {product.restaurant.deliveryTimeMinutes} min
-            </div>
-          </div>
-        </Card>
+        <DeliveryInfo
+          deliveryFee={Number(product.restaurant.deliveryFee)}
+          deliveryTimeMinutes={product.restaurant.deliveryTimeMinutes}
+          className="my-7 rounded-md px-5 py-7"
+        />
 
         <div className="px-5 py-2">
           <h2 className="pb-2 text-lg font-semibold">Sobre</h2>
@@ -160,32 +112,11 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
 
       <div className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-screen-xl rotate-180 transform rounded-b-3xl bg-white p-5 shadow-md">
         <div className="rotate-180">
-          <BottomButton
-            text="Adicionar ao carrinho"
-            onClick={handleAddProduct}
-          />
+          <AddToCartButton items={[{ product, quantity }]}>
+            <BottomButton text="Adicionar ao carrinho" />
+          </AddToCartButton>
         </div>
       </div>
-
-      <AlertDialog open={openAlertDialog} onOpenChange={setOpenAlertDialog}>
-        <AlertDialogContent className="flex h-80 w-[90%] flex-col items-center justify-center rounded-2xl">
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Esta ação removerá os itens atuais da sua sacola!
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              Este item pertence a outro Restaurante. Deseja mesmo limpar sua
-              sacola e adicionar este item?
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="mt-5 w-full">
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={() => addToCart({ emptyCart: true })}>
-              Limpar e Adicionar Produto
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </>
   );
 };

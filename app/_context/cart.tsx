@@ -3,20 +3,19 @@
 import { createContext, ReactNode, useEffect, useMemo, useState } from "react";
 import {
   addToCart,
+  CartProduct,
+  CartProductSource,
+  CartTotals,
   changeCartQuantity,
+  getCartTotals,
   parseStoredCart,
   toCartProduct,
 } from "@/app/_lib/cart";
-import { getOrderInfo } from "@/app/_lib/utils";
-import {
-  CartProduct,
-  ProductsItemProps,
-} from "@/app/_types/Product/ProductsItemProps.d";
 
 const CART_STORAGE_KEY = "fsw-ifood:cart:v1";
 
-interface CartItemInput {
-  product: ProductsItemProps;
+export interface CartItemInput {
+  product: CartProductSource;
   quantity: number;
 }
 
@@ -26,7 +25,7 @@ interface AddToCartOptions {
 
 interface CartContextValue {
   products: CartProduct[];
-  orderInfo: ReturnType<typeof getOrderInfo>;
+  totals: CartTotals;
   addProductsToCart: (
     items: CartItemInput[],
     options?: AddToCartOptions,
@@ -40,7 +39,7 @@ interface CartContextValue {
 
 export const CartContext = createContext<CartContextValue>({
   products: [],
-  orderInfo: getOrderInfo([]),
+  totals: getCartTotals([]),
   addProductsToCart: () => {},
   changeProductQuantity: () => {},
   removeProductFromCart: () => {},
@@ -109,7 +108,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   const value = useMemo(
     () => ({
       products,
-      orderInfo: getOrderInfo(products),
+      totals: getCartTotals(products),
       isCartOpen,
       setCartOpen,
       ...actions,

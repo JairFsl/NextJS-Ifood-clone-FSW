@@ -1,38 +1,27 @@
-"use client";
-
-import { Restaurant } from "@prisma/client";
-import { ChevronLeftIcon } from "lucide-react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import BackButton from "@/app/_components/back_button";
 import LikeButton from "@/app/_components/like_button";
-import { Button } from "@/app/_components/ui/button";
+import { RestaurantSummary } from "@/app/_lib/restaurant";
 
 interface RestaurantImageProps {
-  restaurant: Restaurant;
+  restaurant: Pick<RestaurantSummary, "id" | "name" | "imageUrl">;
   isFavorite: boolean;
 }
 
 const RestaurantImage = ({ restaurant, isFavorite }: RestaurantImageProps) => {
-  const router = useRouter();
   return (
     <div className="relative h-[250px] w-full md:h-[360px] md:overflow-hidden md:rounded-2xl">
       <Image
         src={restaurant.imageUrl}
         alt={restaurant.name}
         fill
-        sizes="100%"
-        quality={100}
+        sizes="(min-width: 1280px) 640px, (min-width: 768px) 50vw, 100vw"
+        priority
         className="object-cover"
       />
 
       <div className="absolute top-4 flex w-full flex-row items-center justify-between px-4">
-        <Button
-          onClick={() => router.back()}
-          size={"icon"}
-          className="rounded-full bg-white text-foreground shadow-sm hover:text-white"
-        >
-          <ChevronLeftIcon />
-        </Button>
+        <BackButton />
 
         <LikeButton
           restaurantId={restaurant.id}

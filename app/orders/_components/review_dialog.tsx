@@ -11,9 +11,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/app/_components/ui/dialog";
-import { MAX_REVIEW_COMMENT_LENGTH } from "@/app/_lib/review";
+import { MAX_REVIEW_COMMENT_LENGTH, SavedReview } from "@/app/_lib/review";
 import { cn } from "@/app/_lib/utils";
-import { SavedReview } from "@/app/_types/Order/OrderItem";
 
 const RATINGS = [1, 2, 3, 4, 5];
 const REVIEW_ERROR_MESSAGE =

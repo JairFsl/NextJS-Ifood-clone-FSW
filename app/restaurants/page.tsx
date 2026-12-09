@@ -2,7 +2,11 @@ import { Metadata } from "next";
 import RestaurantItem from "@/app/_components/restaurant_item";
 import ListPage from "@/app/_components/vertical_list";
 import { db } from "@/app/_lib/prisma";
-import { getRestaurantCards, RestaurantCard } from "@/app/_lib/restaurant";
+import {
+  getRestaurantCards,
+  RestaurantCard,
+  restaurantSummarySelect,
+} from "@/app/_lib/restaurant";
 import { escapeLikePattern } from "@/app/_lib/utils";
 
 interface RestaurantsPageProps {
@@ -35,6 +39,7 @@ const RestaurantsPage = async ({ searchParams }: RestaurantsPageProps) => {
         where: {
           name: { contains: escapeLikePattern(search), mode: "insensitive" },
         },
+        select: restaurantSummarySelect,
       })
     : [];
 

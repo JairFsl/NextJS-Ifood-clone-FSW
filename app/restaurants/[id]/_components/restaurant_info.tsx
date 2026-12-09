@@ -1,13 +1,15 @@
-import { AlarmClockIcon, BikeIcon, StarIcon } from "lucide-react";
+import { Category } from "@prisma/client";
+import { StarIcon } from "lucide-react";
 import Image from "next/image";
+import DeliveryInfo from "@/app/_components/delivery_info";
 import { Badge } from "@/app/_components/ui/badge";
-import { Card } from "@/app/_components/ui/card";
+import { RestaurantSummary } from "@/app/_lib/restaurant";
 import { formatRating } from "@/app/_lib/review";
-import { formatPrice } from "@/app/_lib/utils";
-import { RestaurantItemProps } from "@/app/_types/Restaurant/RestaurantItemProps.d";
 
 interface RestaurantInfoProps {
-  restaurant: RestaurantItemProps;
+  restaurant: RestaurantSummary & {
+    categories: Pick<Category, "id" | "name">[];
+  };
   rating: number | null;
 }
 
@@ -21,8 +23,7 @@ const RestaurantInfo = ({ restaurant, rating }: RestaurantInfoProps) => {
               src={restaurant.imageUrl}
               alt={restaurant.name}
               fill
-              sizes="100%"
-              quality={100}
+              sizes="40px"
               className="rounded-full object-cover shadow-sm"
             />
           </div>
@@ -41,31 +42,11 @@ const RestaurantInfo = ({ restaurant, rating }: RestaurantInfoProps) => {
         </Badge>
       </div>
 
-      <Card className="mx-5 flex flex-row items-center justify-around rounded-3xl border border-solid border-gray-200 py-5 shadow-md">
-        <div className="flex-col">
-          <div className="flex items-center gap-2">
-            Entrega
-            <BikeIcon size={16} className="text-primary" />
-          </div>
-          <div className="text-center font-bold">
-            {Number(restaurant.deliveryFee) > 0 ? (
-              <p>{formatPrice(Number(restaurant.deliveryFee))}</p>
-            ) : (
-              "Grátis"
-            )}
-          </div>
-        </div>
-
-        <div className="flex-col">
-          <div className="flex items-center gap-2">
-            Entrega
-            <AlarmClockIcon size={16} className="text-primary" />
-          </div>
-          <div className="text-center font-bold">
-            {restaurant.deliveryTimeMinutes} min
-          </div>
-        </div>
-      </Card>
+      <DeliveryInfo
+        deliveryFee={Number(restaurant.deliveryFee)}
+        deliveryTimeMinutes={restaurant.deliveryTimeMinutes}
+        className="rounded-3xl py-5"
+      />
 
       <div className="flex w-full flex-row items-center justify-between gap-2 p-5">
         {restaurant.categories.map((category) => (

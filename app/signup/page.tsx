@@ -1,10 +1,9 @@
 import { Metadata } from "next";
-import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import AuthPage from "@/app/_components/auth_page";
 import FormAlert from "@/app/_components/form_alert";
 import { appMailer } from "@/app/_lib/account_emails";
-import { APP_ORIGIN, authOptions } from "@/app/_lib/auth";
+import { APP_ORIGIN, getSession } from "@/app/_lib/auth";
 import { getSafeCallbackPath } from "@/app/_lib/login";
 import SignUpForm from "./_components/sign_up_form";
 
@@ -16,7 +15,7 @@ interface SignUpPageProps {
 
 const SignUpPage = async ({ searchParams }: SignUpPageProps) => {
   const callbackUrl = getSafeCallbackPath(searchParams.callbackUrl, APP_ORIGIN);
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
   if (session?.user) redirect(callbackUrl);
 
   return (

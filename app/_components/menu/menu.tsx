@@ -3,16 +3,20 @@
 import { ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { getInitials } from "@/app/_lib/utils";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/app/_components/ui/avatar";
 import LogInButton from "./_components/login_button";
 import LogOutButton from "./_components/logout_button";
 import RoutesButton from "./_components/routes_button";
 
-interface MenuPageProps {
+interface MenuProps {
   categories: ReactNode;
 }
 
-const MenuPage = ({ categories }: MenuPageProps) => {
+const Menu = ({ categories }: MenuProps) => {
   const { data } = useSession();
   const user = data?.user;
   const displayName = user?.name ?? user?.email;
@@ -53,4 +57,4 @@ const MenuPage = ({ categories }: MenuPageProps) => {
   );
 };
 
-export default MenuPage;
+export default Menu;

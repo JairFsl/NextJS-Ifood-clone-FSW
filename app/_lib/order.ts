@@ -1,7 +1,26 @@
 import { Prisma } from "@prisma/client";
-import { MAX_ITEM_QUANTITY } from "@/app/_lib/cart";
+import { cartProductSourceSelect, MAX_ITEM_QUANTITY } from "@/app/_lib/cart";
 
 export const MAX_ORDER_ITEMS = 50;
+
+export const orderCardSelect = {
+  id: true,
+  status: true,
+  restaurantId: true,
+  totalPrice: true,
+  restaurant: { select: { name: true, imageUrl: true } },
+  products: {
+    select: {
+      id: true,
+      quantity: true,
+      product: { select: cartProductSourceSelect },
+    },
+  },
+} satisfies Prisma.OrderSelect;
+
+export type OrderCard = Prisma.OrderGetPayload<{
+  select: typeof orderCardSelect;
+}>;
 
 export interface OrderItemInput {
   productId: string;

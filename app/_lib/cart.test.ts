@@ -1,15 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   addToCart,
+  CartProduct,
+  CartProductSource,
   changeCartQuantity,
+  getCartTotals,
   MAX_ITEM_QUANTITY,
   parseStoredCart,
   toCartProduct,
 } from "@/app/_lib/cart";
-import type {
-  CartProduct,
-  ProductsItemProps,
-} from "@/app/_types/Product/ProductsItemProps.d";
 
 const cartProduct = (
   id: string,
@@ -39,7 +38,7 @@ describe("toCartProduct", () => {
       categoryId: "c1",
       createdAt: new Date(),
       restaurant: { id: "r1", name: "The Burguer King", deliveryFee: "4.5" },
-    } as unknown as ProductsItemProps;
+    } as unknown as CartProductSource;
 
     expect(toCartProduct(product, 2)).toEqual({
       id: "p1",
@@ -164,5 +163,46 @@ describe("parseStoredCart", () => {
     ["repeated product", JSON.stringify([cartProduct("a"), cartProduct("a")])],
   ])("C11: gives an empty cart for %s", (_, raw) => {
     expect(parseStoredCart(raw)).toEqual([]);
+  });
+});
+
+const pricedProduct = (
+  price: number,
+  quantity: number,
+  discountPercentage = 0,
+  deliveryFee = 5,
+): CartProduct => ({
+  ...cartProduct(`${price}-${quantity}`, quantity),
+  price,
+  discountPercentage,
+  deliveryFee,
+});
+
+describe("getCartTotals", () => {
+  it("E2: an empty cart costs nothing, not even delivery", () => {
+    expect(getCartTotals([])).toEqual({
+      subtotal: 0,
+      discount: 0,
+      deliveryFee: 0,
+      total: 0,
+      itemCount: 0,
+    });
+  });
+
+  it("E2: multiplies prices by quantity and applies each discount", () => {
+    const totals = getCartTotals([
+      pricedProduct(20, 2, 10),
+      pricedProduct(15, 1),
+    ]);
+
+    expect(totals.subtotal).toBe(55);
+    expect(totals.discount).toBe(4);
+    expect(totals.deliveryFee).toBe(5);
+    expect(totals.total).toBe(56);
+    expect(totals.itemCount).toBe(2);
+  });
+
+  it("E2: free delivery adds nothing to the total", () => {
+    expect(getCartTotals([pricedProduct(30, 1, 0, 0)]).total).toBe(30);
   });
 });

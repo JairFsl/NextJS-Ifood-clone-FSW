@@ -1,9 +1,8 @@
 "use server";
 
 import { OrderStatus } from "@prisma/client";
-import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
-import { authOptions } from "@/app/_lib/auth";
+import { getSession } from "@/app/_lib/auth";
 import {
   calculateOrderTotals,
   OrderItemInput,
@@ -19,7 +18,7 @@ export type CreateOrderResult =
 export const createOrder = async (
   input: OrderItemInput[],
 ): Promise<CreateOrderResult> => {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
   if (!session?.user) return { ok: false, error: "UNAUTHENTICATED" };
 
   const items = parseOrderItems(input);

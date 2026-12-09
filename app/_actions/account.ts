@@ -1,8 +1,7 @@
 "use server";
 
-import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
-import { authOptions } from "@/app/_lib/auth";
+import { getSession } from "@/app/_lib/auth";
 import {
   changePasswordSchema,
   ChangePasswordInput,
@@ -25,7 +24,7 @@ export type ChangePasswordResult =
 export const changePassword = async (
   input: ChangePasswordInput,
 ): Promise<ChangePasswordResult> => {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
   if (!session?.user) return { ok: false, error: "UNAUTHENTICATED" };
 
   const parsed = changePasswordSchema.safeParse(input);
@@ -66,7 +65,7 @@ export type SetTwoFactorResult =
 export const setTwoFactor = async (
   input: TwoFactorSettingInput,
 ): Promise<SetTwoFactorResult> => {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
   if (!session?.user) return { ok: false, error: "UNAUTHENTICATED" };
 
   const parsed = twoFactorSettingSchema.safeParse(input);

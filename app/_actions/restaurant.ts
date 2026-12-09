@@ -1,8 +1,7 @@
 "use server";
 
-import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
-import { authOptions } from "@/app/_lib/auth";
+import { getSession } from "@/app/_lib/auth";
 import { db } from "@/app/_lib/prisma";
 
 interface ToggleFavoriteRestaurantInput {
@@ -18,7 +17,7 @@ export const toggleFavoriteRestaurant = async ({
   restaurantId,
   callbackPath,
 }: ToggleFavoriteRestaurantInput): Promise<ToggleFavoriteRestaurantResult> => {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
   if (!session?.user) return { ok: false, error: "UNAUTHENTICATED" };
 
   if (typeof restaurantId !== "string" || !restaurantId) {

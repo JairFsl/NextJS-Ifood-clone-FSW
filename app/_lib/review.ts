@@ -1,4 +1,8 @@
+import type { RestaurantReview } from "@prisma/client";
+
 export const MAX_REVIEW_COMMENT_LENGTH = 500;
+
+export type SavedReview = Pick<RestaurantReview, "rating" | "comment">;
 
 export interface ReviewInput {
   restaurantId: string;

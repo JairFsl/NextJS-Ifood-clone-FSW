@@ -1,17 +1,17 @@
 "use client";
 
 import { useContext, useState } from "react";
-import { CartContext } from "../_context/cart";
-import CartItem from "./cart_item";
+import { CheckCircle2Icon, Loader2Icon } from "lucide-react";
+import { signIn, useSession } from "next-auth/react";
+import { createOrder } from "@/app/_actions/order";
+import { CartContext } from "@/app/_context/cart";
+import { CartProduct } from "@/app/_lib/cart";
+import { cn, formatPrice } from "@/app/_lib/utils";
 import BottomButton from "./bottom_button";
-import { formatPrice } from "../_lib/utils";
+import CartItem from "./cart_item";
 import { Card } from "./ui/card";
 import { Dialog, DialogContent } from "./ui/dialog";
-import { CheckCircle2Icon, Loader2Icon } from "lucide-react";
 import { Sheet, SheetContent } from "./ui/sheet";
-import { createOrder } from "../_actions/order";
-import { signIn, useSession } from "next-auth/react";
-import { CartProduct } from "../_types/Product/ProductsItemProps";
 
 const ORDER_ERROR_MESSAGE =
   "Não foi possível finalizar o pedido. Tente novamente.";
@@ -25,7 +25,7 @@ const cartKey = (products: CartProduct[]) =>
 const Cart = () => {
   const {
     products,
-    orderInfo,
+    totals,
     clearCart,
     removeProductFromCart,
     isCartOpen,
@@ -42,6 +42,7 @@ const Cart = () => {
   } | null>(null);
   const errorMessage =
     orderError?.cartKey === cartKey(products) ? orderError.message : null;
+  const isFreeDelivery = products.length > 0 && totals.deliveryFee === 0;
 
   const handleFinishOrderClick = async () => {
     if (!data?.user) {
@@ -101,42 +102,32 @@ const Cart = () => {
             <Card className="px-5">
               <div className="flex flex-row justify-between border-b py-2">
                 <span className="self-center text-center">Subtotal</span>
-                <span>{formatPrice(orderInfo.subTotal)}</span>
+                <span>{formatPrice(totals.subtotal)}</span>
               </div>
 
               <div className="flex flex-row justify-between border-b py-2">
                 <span className="self-center text-center">Entrega</span>
                 <span
-                  className={
-                    products.length > 0
-                      ? orderInfo.delivery > 0
-                        ? ""
-                        : "self-center text-center text-sm text-primary"
-                      : ""
-                  }
+                  className={cn(
+                    isFreeDelivery &&
+                      "self-center text-center text-sm text-primary",
+                  )}
                 >
-                  {products.length > 0
-                    ? orderInfo.delivery > 0
-                      ? formatPrice(orderInfo.delivery)
-                      : "GRÁTIS"
-                    : "R$ 0,00"}
+                  {isFreeDelivery ? "GRÁTIS" : formatPrice(totals.deliveryFee)}
                 </span>
               </div>
 
               <div className="flex flex-row justify-between border-b py-2">
                 <span className="self-center text-center">Descontos</span>
                 <span>
-                  {orderInfo.discount > 0
-                    ? `- ${formatPrice(orderInfo.discount)}`
-                    : formatPrice(orderInfo.discount)}
+                  {totals.discount > 0 && "- "}
+                  {formatPrice(totals.discount)}
                 </span>
               </div>
 
               <div className="flex flex-row justify-between py-2">
                 <span className="self-center text-center font-bold">Total</span>
-                <span className="font-bold">
-                  {formatPrice(orderInfo.total)}
-                </span>
+                <span className="font-bold">{formatPrice(totals.total)}</span>
               </div>
             </Card>
 

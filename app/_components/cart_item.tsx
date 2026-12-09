@@ -4,9 +4,8 @@ import { useContext } from "react";
 import Image from "next/image";
 import { ChevronLeftIcon, ChevronRightIcon, Trash2Icon } from "lucide-react";
 import { CartContext } from "@/app/_context/cart";
-import { MAX_ITEM_QUANTITY } from "@/app/_lib/cart";
+import { CartProduct, MAX_ITEM_QUANTITY } from "@/app/_lib/cart";
 import { formatPrice } from "@/app/_lib/utils";
-import { CartProduct } from "@/app/_types/Product/ProductsItemProps.d";
 import { Button } from "./ui/button";
 
 interface CartItemProps {
@@ -26,8 +25,7 @@ const CartItem = ({ cartProduct }: CartItemProps) => {
             src={cartProduct.imageUrl}
             alt={cartProduct.name}
             fill
-            sizes="100%"
-            quality={100}
+            sizes="77px"
             className="rounded-lg object-cover"
           />
         </div>

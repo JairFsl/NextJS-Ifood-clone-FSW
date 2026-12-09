@@ -8,12 +8,12 @@ const CONTAINER_WIDTH = 1280;
 async function findPages() {
   const restaurant = await db.restaurant.findFirstOrThrow({
     where: { name: "Pizza Hut" },
-    include: { Product: { take: 1 } },
+    include: { products: { take: 1 } },
   });
   return {
     home: "/",
     restaurant: `/restaurants/${restaurant.id}`,
-    product: `/products/${restaurant.Product[0].id}`,
+    product: `/products/${restaurant.products[0].id}`,
     restaurants: "/restaurants/recommended",
     products: "/products/recommended",
   };

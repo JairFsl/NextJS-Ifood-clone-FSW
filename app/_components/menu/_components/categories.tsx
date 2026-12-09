@@ -9,9 +9,9 @@ import {
   SandwichIcon,
   UtensilsIcon,
 } from "lucide-react";
-import { db } from "@/app/_lib/prisma";
-import { Button } from "../../ui/button";
-import { SheetClose } from "../../ui/sheet";
+import { Button } from "@/app/_components/ui/button";
+import { SheetClose } from "@/app/_components/ui/sheet";
+import { getCategories } from "@/app/_lib/category";
 
 const CATEGORY_ICONS: Record<string, LucideIcon> = {
   Hambúrgueres: SandwichIcon,
@@ -24,10 +24,7 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
 };
 
 const Categories = async () => {
-  const categories = await db.category.findMany({
-    select: { id: true, name: true },
-    orderBy: { name: "asc" },
-  });
+  const categories = await getCategories();
 
   return (
     <nav aria-label="Categorias" className="my-2 flex flex-col gap-3 px-3 py-5">

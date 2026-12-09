@@ -1,9 +1,8 @@
 import { Metadata } from "next";
-import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import FormAlert from "@/app/_components/form_alert";
 import AuthPage from "@/app/_components/auth_page";
-import { APP_ORIGIN, authOptions } from "@/app/_lib/auth";
+import { APP_ORIGIN, authOptions, getSession } from "@/app/_lib/auth";
 import {
   getLoginErrorMessage,
   getLoginNotice,
@@ -23,7 +22,7 @@ interface LoginPageProps {
 
 const LoginPage = async ({ searchParams }: LoginPageProps) => {
   const callbackUrl = getSafeCallbackPath(searchParams.callbackUrl, APP_ORIGIN);
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
   if (session?.user) redirect(callbackUrl);
 
   const providers = authOptions.providers

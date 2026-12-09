@@ -2,10 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDownIcon } from "lucide-react";
 import { cn, formatPrice } from "@/app/_lib/utils";
-import { ProductsItemProps } from "@/app/_types/Product/ProductsItemProps.d";
+import { ProductCard } from "@/app/_lib/product";
 
 interface ProductItemProps {
-  product: ProductsItemProps;
+  product: ProductCard;
   showRestaurant?: boolean;
   className?: string;
 }
@@ -26,8 +26,7 @@ const ProductItem = ({
             src={product.imageUrl}
             alt={product.name}
             fill
-            quality={100}
-            sizes="100%"
+            sizes="(min-width: 1024px) 320px, (min-width: 640px) 33vw, 50vw"
             className="rounded-lg object-cover shadow-sm"
           />
 

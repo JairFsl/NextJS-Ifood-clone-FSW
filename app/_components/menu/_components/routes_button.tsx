@@ -11,7 +11,7 @@ import {
   ReceiptTextIcon,
 } from "lucide-react";
 import { cn } from "@/app/_lib/utils";
-import { Button } from "../../ui/button";
+import { Button } from "@/app/_components/ui/button";
 
 interface Route {
   href: string;

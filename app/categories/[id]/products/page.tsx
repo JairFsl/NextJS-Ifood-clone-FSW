@@ -1,10 +1,10 @@
+import { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { cache } from "react";
 import ProductItem from "@/app/_components/product_item";
 import ListPage from "@/app/_components/vertical_list";
 import { db } from "@/app/_lib/prisma";
-import { ProductsItemProps } from "@/app/_types/Product/ProductsItemProps.d";
-import { notFound } from "next/navigation";
-import { Metadata } from "next";
-import { cache } from "react";
+import { ProductCard, productCardSelect } from "@/app/_lib/product";
 
 interface CategoriesPageProps {
   params: {
@@ -12,22 +12,18 @@ interface CategoriesPageProps {
   };
 }
 
-const renderItem = (product: ProductsItemProps) => {
-  return (
-    <ProductItem
-      key={product.id}
-      product={product}
-      className="min-w-full max-w-full"
-    />
-  );
-};
+const renderItem = (product: ProductCard) => (
+  <ProductItem
+    key={product.id}
+    product={product}
+    className="min-w-full max-w-full"
+  />
+);
 
 const getCategory = cache((id: string) =>
   db.category.findUnique({
     where: { id },
-    include: {
-      Product: { distinct: ["id"], include: { restaurant: true } },
-    },
+    select: { name: true, products: { select: productCardSelect } },
   }),
 );
 
@@ -46,7 +42,7 @@ const CategoriesPage = async ({ params: { id } }: CategoriesPageProps) => {
   return (
     <ListPage
       title={category.name}
-      data={category.Product}
+      data={category.products}
       renderItem={renderItem}
     />
   );

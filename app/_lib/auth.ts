@@ -6,6 +6,7 @@ import GitHubProvider from "next-auth/providers/github";
 import GoogleProvider from "next-auth/providers/google";
 import type { Provider } from "next-auth/providers/index";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { appMailer } from "./account_emails";
 import { canSendSignInLink } from "./auth_tokens";
 import { createEmailProvider } from "./email_sign_in";
@@ -100,9 +101,12 @@ const isIssuedBefore = (issuedAt: unknown, changedAt: Date | null) =>
 export const isAdmin = (session: Session | null) =>
   session?.user.role === "ADMIN";
 
+/** Session of the signed-in user, read once per request. */
+export const getSession = cache(() => getServerSession(authOptions));
+
 /** Session of the signed-in user, or a redirect to the login page that comes back to `callbackPath`. */
 export async function requireSession(callbackPath: string) {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
   if (!session?.user) {
     redirect(`/login?${new URLSearchParams({ callbackUrl: callbackPath })}`);
   }

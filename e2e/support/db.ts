@@ -45,9 +45,9 @@ export async function createTestOrder({
 }: TestOrderOptions) {
   const restaurant = await db.restaurant.findFirstOrThrow({
     where: { name: restaurantName },
-    include: { Product: { take: productCount, orderBy: { name: "asc" } } },
+    include: { products: { take: productCount, orderBy: { name: "asc" } } },
   });
-  const products = restaurant.Product.map((product, index) => ({
+  const products = restaurant.products.map((product, index) => ({
     product,
     quantity: index + 1,
   }));

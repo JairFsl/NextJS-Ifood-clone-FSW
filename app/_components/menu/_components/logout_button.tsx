@@ -4,7 +4,7 @@ import { useContext } from "react";
 import { LogOutIcon } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { CartContext } from "@/app/_context/cart";
-import { Button } from "../../ui/button";
+import { Button } from "@/app/_components/ui/button";
 
 const LogOutButton = () => {
   const { clearCart } = useContext(CartContext);

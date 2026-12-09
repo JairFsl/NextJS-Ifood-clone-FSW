@@ -1,8 +1,10 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import HorizontalList from "@/app/_components/horizontal_list";
+import ProductList from "@/app/_components/product_list";
+import { cartProductSourceSelect } from "@/app/_lib/cart";
 import { db } from "@/app/_lib/prisma";
+import { productCardSelect } from "@/app/_lib/product";
 import { serialize } from "@/app/_lib/serialize";
 import ProductDetails from "./_components/product_details";
 import ProductImage from "./_components/product_image";
@@ -19,7 +21,19 @@ interface ProductPageProps {
 const getProduct = cache((id: string) =>
   db.product.findUnique({
     where: { id },
-    include: { restaurant: true, category: true },
+    select: {
+      ...cartProductSourceSelect,
+      description: true,
+      category: { select: { name: true } },
+      restaurant: {
+        select: {
+          name: true,
+          imageUrl: true,
+          deliveryFee: true,
+          deliveryTimeMinutes: true,
+        },
+      },
+    },
   }),
 );
 
@@ -48,16 +62,14 @@ const ProductPage = async ({ params: { id } }: ProductPageProps) => {
       id: { not: id },
       category: isDrink ? undefined : { name: DRINKS_CATEGORY },
     },
-    include: { restaurant: true },
+    select: productCardSelect,
   });
-
-  const serializedProduct = serialize(product);
 
   return (
     <div className="pb-20">
       <div className="md:grid md:grid-cols-2 md:gap-6 md:px-5 md:pt-6">
-        <ProductImage product={serializedProduct} />
-        <ProductDetails product={serializedProduct} />
+        <ProductImage product={product} />
+        <ProductDetails product={serialize(product)} />
       </div>
 
       {suggestions.length > 0 && (
@@ -65,7 +77,7 @@ const ProductPage = async ({ params: { id } }: ProductPageProps) => {
           <h2 className="px-5 pb-3 text-lg font-semibold">
             {isDrink ? `Mais de ${product.restaurant.name}` : DRINKS_CATEGORY}
           </h2>
-          <HorizontalList product data={suggestions} />
+          <ProductList products={suggestions} />
         </div>
       )}
     </div>

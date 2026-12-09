@@ -135,7 +135,7 @@ test.describe("visitante: formatos e buscas", () => {
   test("C3: taxa de entrega quebrada aparece em reais", async ({ page }) => {
     const restaurant = await db.restaurant.findFirstOrThrow({
       where: { name: "The Burguer King" },
-      include: { Product: { take: 1 } },
+      include: { products: { take: 1 } },
     });
     await db.restaurant.update({
       where: { id: restaurant.id },
@@ -150,7 +150,7 @@ test.describe("visitante: formatos e buscas", () => {
       await page.goto(`/restaurants/${restaurant.id}`);
       await expect(page.getByText(fee)).toBeVisible();
 
-      await page.goto(`/products/${restaurant.Product[0].id}`);
+      await page.goto(`/products/${restaurant.products[0].id}`);
       await expect(page.getByText(fee)).toBeVisible();
       await expect(page.getByText("R$4.5,00")).toHaveCount(0);
     } finally {

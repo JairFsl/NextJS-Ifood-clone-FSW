@@ -2,8 +2,7 @@ import { useContext } from "react";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { CartContext, CartProvider } from "@/app/_context/cart";
-import { MAX_ITEM_QUANTITY } from "@/app/_lib/cart";
-import type { ProductsItemProps } from "@/app/_types/Product/ProductsItemProps.d";
+import { CartProductSource, MAX_ITEM_QUANTITY } from "@/app/_lib/cart";
 
 const STORAGE_KEY = "fsw-ifood:cart:v1";
 
@@ -27,7 +26,7 @@ const product = (
     categoryId: "c1",
     createdAt: new Date(),
     restaurant: { id: restaurantId, name: "Restaurante", deliveryFee },
-  }) as unknown as ProductsItemProps;
+  }) as unknown as CartProductSource;
 
 const renderCart = () =>
   renderHook(() => useContext(CartContext), { wrapper: CartProvider });
@@ -150,7 +149,7 @@ describe("CartProvider", () => {
     expect(cart.result.current.products).toEqual([]);
   });
 
-  it("E2: orderInfo follows the products in the cart", () => {
+  it("E2: totals follow the products in the cart", () => {
     const cart = renderCart();
 
     act(() =>
@@ -162,12 +161,12 @@ describe("CartProvider", () => {
       ]),
     );
 
-    expect(cart.result.current.orderInfo).toEqual({
-      subTotal: 40,
+    expect(cart.result.current.totals).toEqual({
+      subtotal: 40,
       discount: 4,
-      delivery: 5,
+      deliveryFee: 5,
       total: 41,
-      quantity: 1,
+      itemCount: 1,
     });
   });
 

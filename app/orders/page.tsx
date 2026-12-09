@@ -1,9 +1,9 @@
 import { Metadata } from "next";
-import { db } from "../_lib/prisma";
-import { serialize } from "../_lib/serialize";
-import { requireSession } from "../_lib/auth";
-import ListPage from "../_components/vertical_list";
-import { OrderItemProps } from "../_types/Order/OrderItem";
+import ListPage from "@/app/_components/vertical_list";
+import { requireSession } from "@/app/_lib/auth";
+import { OrderCard, orderCardSelect } from "@/app/_lib/order";
+import { db } from "@/app/_lib/prisma";
+import { serialize } from "@/app/_lib/serialize";
 import OrderItem from "./_components/order_item";
 
 export const metadata: Metadata = { title: "Meus Pedidos" };
@@ -13,22 +13,9 @@ const OrdersPage = async () => {
   const userId = session.user.id;
   const [orders, reviews] = await Promise.all([
     db.order.findMany({
-      where: {
-        userId,
-      },
+      where: { userId },
       orderBy: { createdAt: "desc" },
-      include: {
-        restaurant: true,
-        products: {
-          include: {
-            product: {
-              include: {
-                restaurant: true,
-              },
-            },
-          },
-        },
-      },
+      select: orderCardSelect,
     }),
     db.restaurantReview.findMany({
       where: { userId },
@@ -40,7 +27,7 @@ const OrdersPage = async () => {
     reviews.map(({ restaurantId, ...review }) => [restaurantId, review]),
   );
 
-  const renderItem = (order: OrderItemProps) => (
+  const renderItem = (order: OrderCard) => (
     <OrderItem
       key={order.id}
       order={order}

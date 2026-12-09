@@ -1,12 +1,10 @@
-"use client";
-
 import { Category } from "@prisma/client";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "./ui/button";
 
 interface CategoryItemProps {
-  category: Category;
+  category: Pick<Category, "id" | "name" | "imageUrl">;
 }
 
 const CategoryItem = ({ category }: CategoryItemProps) => {
@@ -22,7 +20,6 @@ const CategoryItem = ({ category }: CategoryItemProps) => {
           alt={category.name}
           width={25}
           height={25}
-          quality={100}
         />
         <span className="truncate text-left text-sm font-semibold">
           {category.name}

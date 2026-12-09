@@ -1,8 +1,11 @@
 import { Metadata } from "next";
 import RestaurantItem from "@/app/_components/restaurant_item";
-import { db } from "@/app/_lib/prisma";
 import ListPage from "@/app/_components/vertical_list";
-import { getRestaurantCards, RestaurantCard } from "@/app/_lib/restaurant";
+import {
+  getRecommendedRestaurants,
+  getRestaurantCards,
+  RestaurantCard,
+} from "@/app/_lib/restaurant";
 
 const renderItem = (card: RestaurantCard) => (
   <RestaurantItem
@@ -15,19 +18,7 @@ const renderItem = (card: RestaurantCard) => (
 export const metadata: Metadata = { title: "Restaurantes Recomendados" };
 
 const RecommendedRestaurants = async () => {
-  const restaurants = await db.restaurant.findMany({
-    where: {
-      deliveryFee: {
-        lte: 5,
-      },
-    },
-
-    include: {
-      categories: true,
-    },
-  });
-
-  const cards = await getRestaurantCards(restaurants);
+  const cards = await getRestaurantCards(await getRecommendedRestaurants());
 
   return (
     <ListPage

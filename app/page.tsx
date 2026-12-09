@@ -4,7 +4,8 @@ import { ChevronRightIcon } from "lucide-react";
 import Banner from "./_components/banner";
 import CategoryList from "./_components/category_list";
 import Header from "./_components/header";
-import HorizontalList from "./_components/horizontal_list";
+import RecommendedProducts from "./_components/recommended_products";
+import RecommendedRestaurants from "./_components/recommended_restaurants";
 import Search from "./_components/search";
 import HorizontalListSkeleton from "./_components/skeletons/horizontal_list_skeleton";
 import { Button } from "./_components/ui/button";
@@ -41,6 +42,7 @@ export default async function Home() {
         <Banner
           url="/homePage/Banner@3.png"
           alt="até 30% de desconto em Pizzas"
+          priority
         />
       </div>
 
@@ -48,7 +50,7 @@ export default async function Home() {
         <div className="flex items-center justify-between px-5">
           <h2 className="text-lg font-semibold">Ofertas recomendadas</h2>
           <Button variant="link" className="px-0 text-primary" asChild>
-            <Link href={"/products/recommended"}>
+            <Link href="/products/recommended">
               Ver todos
               <ChevronRightIcon size={16} />
             </Link>
@@ -56,7 +58,7 @@ export default async function Home() {
         </div>
 
         <Suspense fallback={<HorizontalListSkeleton item="product" />}>
-          <HorizontalList product={true} />
+          <RecommendedProducts />
         </Suspense>
       </div>
 
@@ -71,7 +73,7 @@ export default async function Home() {
         <div className="flex items-center justify-between px-5">
           <h2 className="text-lg font-semibold">Restaurantes recomendados</h2>
           <Button variant="link" className="flex px-0 text-primary" asChild>
-            <Link href={"/restaurants/recommended"}>
+            <Link href="/restaurants/recommended">
               Ver todos
               <ChevronRightIcon size={16} />
             </Link>
@@ -79,7 +81,7 @@ export default async function Home() {
         </div>
 
         <Suspense fallback={<HorizontalListSkeleton item="restaurant" />}>
-          <HorizontalList restaurant={true} />
+          <RecommendedRestaurants />
         </Suspense>
       </div>
     </>

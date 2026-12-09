@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { MenuIcon, ShoppingBagIcon } from "lucide-react";
 import { CartContext } from "@/app/_context/cart";
-import MenuPage from "./menu/page";
+import Menu from "./menu/menu";
 import { Button } from "./ui/button";
 import { Sheet, SheetContent } from "./ui/sheet";
 
@@ -14,20 +14,14 @@ interface HeaderBarProps {
 }
 
 const HeaderBar = ({ menuCategories }: HeaderBarProps) => {
-  const { orderInfo, setCartOpen } = useContext(CartContext);
+  const { totals, setCartOpen } = useContext(CartContext);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
     <>
       <div className="flex items-center justify-between px-5 pt-6">
         <Link href={"/"}>
-          <Image
-            src="/logo.png"
-            alt="FSW IFood"
-            height={30}
-            width={140}
-            quality={100}
-          />
+          <Image src="/logo.png" alt="FSW IFood" height={30} width={140} />
         </Link>
 
         <div className="flex items-center gap-1">
@@ -39,12 +33,12 @@ const HeaderBar = ({ menuCategories }: HeaderBarProps) => {
             onClick={() => setCartOpen(true)}
           >
             <ShoppingBagIcon />
-            {orderInfo.quantity > 0 && (
+            {totals.itemCount > 0 && (
               <span
                 data-testid="cart-count"
                 className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold text-white"
               >
-                {orderInfo.quantity}
+                {totals.itemCount}
               </span>
             )}
           </Button>
@@ -63,7 +57,7 @@ const HeaderBar = ({ menuCategories }: HeaderBarProps) => {
 
       <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
         <SheetContent className="overflow-y-auto sm:max-w-md">
-          <MenuPage categories={menuCategories} />
+          <Menu categories={menuCategories} />
         </SheetContent>
       </Sheet>
     </>

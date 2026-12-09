@@ -1,9 +1,8 @@
 "use server";
 
 import { OrderStatus } from "@prisma/client";
-import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
-import { authOptions } from "@/app/_lib/auth";
+import { getSession } from "@/app/_lib/auth";
 import { db } from "@/app/_lib/prisma";
 import { parseReviewInput, ReviewInput } from "@/app/_lib/review";
 
@@ -17,7 +16,7 @@ export type ReviewRestaurantResult =
 export const reviewRestaurant = async (
   input: ReviewInput,
 ): Promise<ReviewRestaurantResult> => {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
   if (!session?.user) return { ok: false, error: "UNAUTHENTICATED" };
 
   const review = parseReviewInput(input);

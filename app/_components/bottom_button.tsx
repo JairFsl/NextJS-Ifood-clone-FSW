@@ -1,6 +1,4 @@
-"use client";
-
-import { cn } from "../_lib/utils";
+import { cn } from "@/app/_lib/utils";
 import { Button } from "./ui/button";
 
 interface BottomButtonProps {

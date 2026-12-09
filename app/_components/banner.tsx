@@ -1,20 +1,21 @@
 import Image from "next/image";
 
-interface imageProps {
+interface BannerProps {
   url: string;
   alt: string;
+  priority?: boolean;
 }
 
-const Banner = (image: imageProps) => {
+const Banner = ({ url, alt, priority }: BannerProps) => {
   return (
     <Image
-      src={image.url}
-      alt={image.alt}
+      src={url}
+      alt={alt}
       height={0}
       width={0}
       className="aspect-[7/3] h-auto max-h-72 w-full object-contain"
-      sizes="100vw"
-      quality={100}
+      sizes="(min-width: 768px) 672px, 100vw"
+      priority={priority}
     />
   );
 };

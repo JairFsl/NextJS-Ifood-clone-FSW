@@ -2,8 +2,11 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { db } from "@/app/_lib/prisma";
-import { getRestaurantCards } from "@/app/_lib/restaurant";
-import { serialize } from "@/app/_lib/serialize";
+import { productCardSelect } from "@/app/_lib/product";
+import {
+  getRestaurantCards,
+  restaurantSummarySelect,
+} from "@/app/_lib/restaurant";
 import RestaurantImage from "./_components/restaurant_image";
 import RestaurantInfo from "./_components/restaurant_info";
 import RestaurantProducts from "./_components/restaurant_products";
@@ -15,7 +18,13 @@ interface RestaurantsPageProps {
 }
 
 const getRestaurant = cache((id: string) =>
-  db.restaurant.findUnique({ where: { id }, include: { categories: true } }),
+  db.restaurant.findUnique({
+    where: { id },
+    select: {
+      ...restaurantSummarySelect,
+      categories: { select: { id: true, name: true } },
+    },
+  }),
 );
 
 export const generateMetadata = async ({
@@ -35,20 +44,29 @@ const RestaurantsPage = async ({ params: { id } }: RestaurantsPageProps) => {
 
   if (!restaurant) return notFound();
 
-  const [{ isFavorite, rating }] = await getRestaurantCards([restaurant]);
-  const serializedRestaurant = serialize(restaurant);
+  const [[{ isFavorite, rating }], products] = await Promise.all([
+    getRestaurantCards([restaurant]),
+    db.product.findMany({
+      where: {
+        restaurantId: id,
+        categoryId: { in: restaurant.categories.map(({ id }) => id) },
+      },
+      select: { ...productCardSelect, categoryId: true },
+    }),
+  ]);
 
   return (
     <div>
       <div className="md:grid md:grid-cols-2 md:items-center md:gap-6 md:px-5 md:pt-6">
-        <RestaurantImage
-          restaurant={serializedRestaurant}
-          isFavorite={isFavorite}
-        />
-        <RestaurantInfo restaurant={serializedRestaurant} rating={rating} />
+        <RestaurantImage restaurant={restaurant} isFavorite={isFavorite} />
+        <RestaurantInfo restaurant={restaurant} rating={rating} />
       </div>
 
-      <RestaurantProducts restaurant={serializedRestaurant} />
+      <RestaurantProducts
+        restaurantId={id}
+        categories={restaurant.categories}
+        products={products}
+      />
     </div>
   );
 };

@@ -1,35 +1,24 @@
-"use client";
-
-import { Button } from "@/app/_components/ui/button";
 import { Product } from "@prisma/client";
-import { ChevronLeftIcon } from "lucide-react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import BackButton from "@/app/_components/back_button";
 
 interface ProductImageProps {
   product: Pick<Product, "imageUrl" | "name">;
 }
 
 const ProductImage = ({ product }: ProductImageProps) => {
-  const router = useRouter();
   return (
     <div className="relative h-[360px] w-full md:overflow-hidden md:rounded-2xl">
       <Image
         src={product.imageUrl}
         alt={product.name}
         fill
-        sizes="100%"
-        quality={100}
+        sizes="(min-width: 1280px) 640px, (min-width: 768px) 50vw, 100vw"
+        priority
         className="object-cover"
       />
 
-      <Button
-        onClick={() => router.back()}
-        size={"icon"}
-        className="absolute left-4 top-4 rounded-full bg-white text-foreground shadow-sm hover:text-white"
-      >
-        <ChevronLeftIcon />
-      </Button>
+      <BackButton className="absolute left-4 top-4" />
     </div>
   );
 };
